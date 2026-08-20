@@ -72,8 +72,9 @@ namespace Naos.Database.Domain
             var result = this.Id.IsEqualTo(other.Id, StringComparer.Ordinal)
                       && this.Concern.IsEqualTo(other.Concern, StringComparer.Ordinal)
                       && this.RecordFilter.IsEqualTo(other.RecordFilter)
-                      && this.HandlingFilter.IsEqualTo(other.HandlingFilter)
-                      && this.Threshold.IsEqualTo(other.Threshold);
+                      && this.UnacceptableHandlingFilter.IsEqualTo(other.UnacceptableHandlingFilter)
+                      && this.TimeSinceRecordCreationThreshold.IsEqualTo(other.TimeSinceRecordCreationThreshold)
+                      && this.TimeSinceLastAcceptableThreshold.IsEqualTo(other.TimeSinceLastAcceptableThreshold);
 
             return result;
         }
@@ -86,8 +87,9 @@ namespace Naos.Database.Domain
             .Hash(this.Id)
             .Hash(this.Concern)
             .Hash(this.RecordFilter)
-            .Hash(this.HandlingFilter)
-            .Hash(this.Threshold)
+            .Hash(this.UnacceptableHandlingFilter)
+            .Hash(this.TimeSinceRecordCreationThreshold)
+            .Hash(this.TimeSinceLastAcceptableThreshold)
             .Value;
 
         /// <inheritdoc />
@@ -100,8 +102,9 @@ namespace Naos.Database.Domain
                                  this.Id?.DeepClone(),
                                  this.Concern?.DeepClone(),
                                  this.RecordFilter?.DeepClone(),
-                                 this.HandlingFilter?.DeepClone(),
-                                 this.Threshold.DeepClone());
+                                 this.UnacceptableHandlingFilter?.DeepClone(),
+                                 this.TimeSinceRecordCreationThreshold?.DeepClone(),
+                                 this.TimeSinceLastAcceptableThreshold?.DeepClone());
 
             return result;
         }
@@ -134,8 +137,9 @@ namespace Naos.Database.Domain
                                  id,
                                  this.Concern?.DeepClone(),
                                  this.RecordFilter?.DeepClone(),
-                                 this.HandlingFilter?.DeepClone(),
-                                 this.Threshold.DeepClone());
+                                 this.UnacceptableHandlingFilter?.DeepClone(),
+                                 this.TimeSinceRecordCreationThreshold?.DeepClone(),
+                                 this.TimeSinceLastAcceptableThreshold?.DeepClone());
 
             return result;
         }
@@ -168,8 +172,9 @@ namespace Naos.Database.Domain
                                  this.Id?.DeepClone(),
                                  concern,
                                  this.RecordFilter?.DeepClone(),
-                                 this.HandlingFilter?.DeepClone(),
-                                 this.Threshold.DeepClone());
+                                 this.UnacceptableHandlingFilter?.DeepClone(),
+                                 this.TimeSinceRecordCreationThreshold?.DeepClone(),
+                                 this.TimeSinceLastAcceptableThreshold?.DeepClone());
 
             return result;
         }
@@ -202,17 +207,18 @@ namespace Naos.Database.Domain
                                  this.Id?.DeepClone(),
                                  this.Concern?.DeepClone(),
                                  recordFilter,
-                                 this.HandlingFilter?.DeepClone(),
-                                 this.Threshold.DeepClone());
+                                 this.UnacceptableHandlingFilter?.DeepClone(),
+                                 this.TimeSinceRecordCreationThreshold?.DeepClone(),
+                                 this.TimeSinceLastAcceptableThreshold?.DeepClone());
 
             return result;
         }
 
         /// <summary>
-        /// Deep clones this object with a new <see cref="HandlingFilter" />.
+        /// Deep clones this object with a new <see cref="UnacceptableHandlingFilter" />.
         /// </summary>
-        /// <param name="handlingFilter">The new <see cref="HandlingFilter" />.  This object will NOT be deep cloned; it is used as-is.</param>
-        /// <returns>New <see cref="RecordExpectedToBeHandled" /> using the specified <paramref name="handlingFilter" /> for <see cref="HandlingFilter" /> and a deep clone of every other property.</returns>
+        /// <param name="unacceptableHandlingFilter">The new <see cref="UnacceptableHandlingFilter" />.  This object will NOT be deep cloned; it is used as-is.</param>
+        /// <returns>New <see cref="RecordExpectedToBeHandled" /> using the specified <paramref name="unacceptableHandlingFilter" /> for <see cref="UnacceptableHandlingFilter" /> and a deep clone of every other property.</returns>
         [SuppressMessage("Microsoft.Design", "CA1002:DoNotExposeGenericLists")]
         [SuppressMessage("Microsoft.Maintainability", "CA1502:AvoidExcessiveComplexity")]
         [SuppressMessage("Microsoft.Design", "CA1054:UriParametersShouldNotBeStrings")]
@@ -230,23 +236,24 @@ namespace Naos.Database.Domain
         [SuppressMessage("Microsoft.Naming", "CA1726:UsePreferredTerms")]
         [SuppressMessage("Microsoft.Naming", "CA2204:Literals should be spelled correctly")]
         [SuppressMessage("Microsoft.Performance", "CA1822:MarkMembersAsStatic")]
-        public RecordExpectedToBeHandled DeepCloneWithHandlingFilter(HandlingFilter handlingFilter)
+        public RecordExpectedToBeHandled DeepCloneWithUnacceptableHandlingFilter(HandlingFilter unacceptableHandlingFilter)
         {
             var result = new RecordExpectedToBeHandled(
                                  this.Id?.DeepClone(),
                                  this.Concern?.DeepClone(),
                                  this.RecordFilter?.DeepClone(),
-                                 handlingFilter,
-                                 this.Threshold.DeepClone());
+                                 unacceptableHandlingFilter,
+                                 this.TimeSinceRecordCreationThreshold?.DeepClone(),
+                                 this.TimeSinceLastAcceptableThreshold?.DeepClone());
 
             return result;
         }
 
         /// <summary>
-        /// Deep clones this object with a new <see cref="Threshold" />.
+        /// Deep clones this object with a new <see cref="TimeSinceRecordCreationThreshold" />.
         /// </summary>
-        /// <param name="threshold">The new <see cref="Threshold" />.  This object will NOT be deep cloned; it is used as-is.</param>
-        /// <returns>New <see cref="RecordExpectedToBeHandled" /> using the specified <paramref name="threshold" /> for <see cref="Threshold" /> and a deep clone of every other property.</returns>
+        /// <param name="timeSinceRecordCreationThreshold">The new <see cref="TimeSinceRecordCreationThreshold" />.  This object will NOT be deep cloned; it is used as-is.</param>
+        /// <returns>New <see cref="RecordExpectedToBeHandled" /> using the specified <paramref name="timeSinceRecordCreationThreshold" /> for <see cref="TimeSinceRecordCreationThreshold" /> and a deep clone of every other property.</returns>
         [SuppressMessage("Microsoft.Design", "CA1002:DoNotExposeGenericLists")]
         [SuppressMessage("Microsoft.Maintainability", "CA1502:AvoidExcessiveComplexity")]
         [SuppressMessage("Microsoft.Design", "CA1054:UriParametersShouldNotBeStrings")]
@@ -264,14 +271,50 @@ namespace Naos.Database.Domain
         [SuppressMessage("Microsoft.Naming", "CA1726:UsePreferredTerms")]
         [SuppressMessage("Microsoft.Naming", "CA2204:Literals should be spelled correctly")]
         [SuppressMessage("Microsoft.Performance", "CA1822:MarkMembersAsStatic")]
-        public RecordExpectedToBeHandled DeepCloneWithThreshold(TimeSpan threshold)
+        public RecordExpectedToBeHandled DeepCloneWithTimeSinceRecordCreationThreshold(TimeSpan? timeSinceRecordCreationThreshold)
         {
             var result = new RecordExpectedToBeHandled(
                                  this.Id?.DeepClone(),
                                  this.Concern?.DeepClone(),
                                  this.RecordFilter?.DeepClone(),
-                                 this.HandlingFilter?.DeepClone(),
-                                 threshold);
+                                 this.UnacceptableHandlingFilter?.DeepClone(),
+                                 timeSinceRecordCreationThreshold,
+                                 this.TimeSinceLastAcceptableThreshold?.DeepClone());
+
+            return result;
+        }
+
+        /// <summary>
+        /// Deep clones this object with a new <see cref="TimeSinceLastAcceptableThreshold" />.
+        /// </summary>
+        /// <param name="timeSinceLastAcceptableThreshold">The new <see cref="TimeSinceLastAcceptableThreshold" />.  This object will NOT be deep cloned; it is used as-is.</param>
+        /// <returns>New <see cref="RecordExpectedToBeHandled" /> using the specified <paramref name="timeSinceLastAcceptableThreshold" /> for <see cref="TimeSinceLastAcceptableThreshold" /> and a deep clone of every other property.</returns>
+        [SuppressMessage("Microsoft.Design", "CA1002:DoNotExposeGenericLists")]
+        [SuppressMessage("Microsoft.Maintainability", "CA1502:AvoidExcessiveComplexity")]
+        [SuppressMessage("Microsoft.Design", "CA1054:UriParametersShouldNotBeStrings")]
+        [SuppressMessage("Microsoft.Naming", "CA1702:CompoundWordsShouldBeCasedCorrectly")]
+        [SuppressMessage("Microsoft.Naming", "CA1704:IdentifiersShouldBeSpelledCorrectly")]
+        [SuppressMessage("Microsoft.Naming", "CA1709:IdentifiersShouldBeCasedCorrectly")]
+        [SuppressMessage("Microsoft.Naming", "CA1710:IdentifiersShouldHaveCorrectSuffix")]
+        [SuppressMessage("Microsoft.Naming", "CA1711:IdentifiersShouldNotHaveIncorrectSuffix")]
+        [SuppressMessage("Microsoft.Naming", "CA1715:IdentifiersShouldHaveCorrectPrefix")]
+        [SuppressMessage("Microsoft.Naming", "CA1716:IdentifiersShouldNotMatchKeywords")]
+        [SuppressMessage("Microsoft.Naming", "CA1719:ParameterNamesShouldNotMatchMemberNames")]
+        [SuppressMessage("Microsoft.Naming", "CA1720:IdentifiersShouldNotContainTypeNames")]
+        [SuppressMessage("Microsoft.Naming", "CA1722:IdentifiersShouldNotHaveIncorrectPrefix")]
+        [SuppressMessage("Microsoft.Naming", "CA1725:ParameterNamesShouldMatchBaseDeclaration")]
+        [SuppressMessage("Microsoft.Naming", "CA1726:UsePreferredTerms")]
+        [SuppressMessage("Microsoft.Naming", "CA2204:Literals should be spelled correctly")]
+        [SuppressMessage("Microsoft.Performance", "CA1822:MarkMembersAsStatic")]
+        public RecordExpectedToBeHandled DeepCloneWithTimeSinceLastAcceptableThreshold(TimeSpan? timeSinceLastAcceptableThreshold)
+        {
+            var result = new RecordExpectedToBeHandled(
+                                 this.Id?.DeepClone(),
+                                 this.Concern?.DeepClone(),
+                                 this.RecordFilter?.DeepClone(),
+                                 this.UnacceptableHandlingFilter?.DeepClone(),
+                                 this.TimeSinceRecordCreationThreshold?.DeepClone(),
+                                 timeSinceLastAcceptableThreshold);
 
             return result;
         }
@@ -280,7 +323,7 @@ namespace Naos.Database.Domain
         [SuppressMessage("Microsoft.Maintainability", "CA1502:AvoidExcessiveComplexity")]
         public override string ToString()
         {
-            var result = Invariant($"Naos.Database.Domain.RecordExpectedToBeHandled: Id = {this.Id?.ToString(CultureInfo.InvariantCulture) ?? "<null>"}, Concern = {this.Concern?.ToString(CultureInfo.InvariantCulture) ?? "<null>"}, RecordFilter = {this.RecordFilter?.ToString() ?? "<null>"}, HandlingFilter = {this.HandlingFilter?.ToString() ?? "<null>"}, Threshold = {this.Threshold.ToString() ?? "<null>"}.");
+            var result = Invariant($"Naos.Database.Domain.RecordExpectedToBeHandled: Id = {this.Id?.ToString(CultureInfo.InvariantCulture) ?? "<null>"}, Concern = {this.Concern?.ToString(CultureInfo.InvariantCulture) ?? "<null>"}, RecordFilter = {this.RecordFilter?.ToString() ?? "<null>"}, UnacceptableHandlingFilter = {this.UnacceptableHandlingFilter?.ToString() ?? "<null>"}, TimeSinceRecordCreationThreshold = {this.TimeSinceRecordCreationThreshold?.ToString() ?? "<null>"}, TimeSinceLastAcceptableThreshold = {this.TimeSinceLastAcceptableThreshold?.ToString() ?? "<null>"}.");
 
             return result;
         }
@@ -347,14 +390,21 @@ namespace Naos.Database.Domain
                     return;
                 }
 
-                localValidationFailures = ValidatableExtensions.GetValidationFailures(this.HandlingFilter, options, propertyPathTracker, nameof(this.HandlingFilter));
+                localValidationFailures = ValidatableExtensions.GetValidationFailures(this.UnacceptableHandlingFilter, options, propertyPathTracker, nameof(this.UnacceptableHandlingFilter));
                 result.AddRange(localValidationFailures);
                 if (stopOnFirstObjectWithFailures && result.Any())
                 {
                     return;
                 }
 
-                localValidationFailures = ValidatableExtensions.GetValidationFailures(this.Threshold, options, propertyPathTracker, nameof(this.Threshold));
+                localValidationFailures = ValidatableExtensions.GetValidationFailures(this.TimeSinceRecordCreationThreshold, options, propertyPathTracker, nameof(this.TimeSinceRecordCreationThreshold));
+                result.AddRange(localValidationFailures);
+                if (stopOnFirstObjectWithFailures && result.Any())
+                {
+                    return;
+                }
+
+                localValidationFailures = ValidatableExtensions.GetValidationFailures(this.TimeSinceLastAcceptableThreshold, options, propertyPathTracker, nameof(this.TimeSinceLastAcceptableThreshold));
                 result.AddRange(localValidationFailures);
                 if (stopOnFirstObjectWithFailures && result.Any())
                 {

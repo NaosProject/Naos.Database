@@ -65,6 +65,7 @@ namespace Naos.Database.Domain.Test
                     A.Dummy<string>(),
                     A.Dummy<RecordFilter>(),
                     A.Dummy<HandlingFilter>(),
+                    TimeSpan.FromMinutes(A.Dummy<PositiveInteger>()),
                     TimeSpan.FromMinutes(A.Dummy<PositiveInteger>())));
 
             AutoFixtureBackedDummyFactory.AddDummyCreator(

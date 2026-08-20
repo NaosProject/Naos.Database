@@ -34,7 +34,7 @@ namespace Naos.Database.Domain.Test
                     () =>
                         new ConstructorArgumentValidationTestScenario<RecordExpectedToBeHandled>
                         {
-                            Name = "constructor should throw ArgumentOutOfRangeException when parameter 'threshold' is less than TimeSpan.Zero scenario",
+                            Name = "constructor should throw ArgumentOutOfRangeException when parameter 'timeSinceRecordCreationThreshold' is less than TimeSpan.Zero scenario",
                             ConstructionFunc = () =>
                                                {
                                                    var referenceObject = A.Dummy<RecordExpectedToBeHandled>();
@@ -43,17 +43,68 @@ namespace Naos.Database.Domain.Test
                                                        referenceObject.Id,
                                                        referenceObject.Concern,
                                                        referenceObject.RecordFilter,
-                                                       referenceObject.HandlingFilter,
-                                                       TimeSpan.FromMinutes(1).Subtract(TimeSpan.FromMinutes(5)));
+                                                       referenceObject.UnacceptableHandlingFilter,
+                                                       TimeSpan.FromMinutes(1).Subtract(TimeSpan.FromMinutes(5)),
+                                                       null);
 
                                                    return result;
                                                },
                             ExpectedExceptionType = typeof(ArgumentOutOfRangeException),
                             ExpectedExceptionMessageContains = new[]
                                                                {
-                                                                   "threshold",
+                                                                   "timeSinceRecordCreationThreshold",
                                                                },
-                        });
+                        })
+               .AddScenario(
+                   () =>
+                       new ConstructorArgumentValidationTestScenario<RecordExpectedToBeHandled>
+                       {
+                           Name = "constructor should throw ArgumentOutOfRangeException when parameter 'timeSinceLastAcceptableThreshold' is less than TimeSpan.Zero scenario",
+                           ConstructionFunc = () =>
+                           {
+                               var referenceObject = A.Dummy<RecordExpectedToBeHandled>();
+
+                               var result = new RecordExpectedToBeHandled(
+                                   referenceObject.Id,
+                                   referenceObject.Concern,
+                                   referenceObject.RecordFilter,
+                                   referenceObject.UnacceptableHandlingFilter,
+                                   null,
+                                   TimeSpan.FromMinutes(1).Subtract(TimeSpan.FromMinutes(5)));
+
+                               return result;
+                           },
+                           ExpectedExceptionType = typeof(ArgumentOutOfRangeException),
+                           ExpectedExceptionMessageContains = new[]
+                           {
+                               "timeSinceLastAcceptableThreshold",
+                           },
+                       })
+               .AddScenario(
+                   () =>
+                       new ConstructorArgumentValidationTestScenario<RecordExpectedToBeHandled>
+                       {
+                           Name = "constructor should throw ArgumentException when parameters 'timeSinceRecordCreationThreshold' and 'timeSinceLastAcceptableThreshold' are null",
+                           ConstructionFunc = () =>
+                           {
+                               var referenceObject = A.Dummy<RecordExpectedToBeHandled>();
+
+                               var result = new RecordExpectedToBeHandled(
+                                   referenceObject.Id,
+                                   referenceObject.Concern,
+                                   referenceObject.RecordFilter,
+                                   referenceObject.UnacceptableHandlingFilter,
+                                   null,
+                                   null);
+
+                               return result;
+                           },
+                           ExpectedExceptionType = typeof(ArgumentException),
+                           ExpectedExceptionMessageContains = new[]
+                           {
+                               "One of timeSinceRecordCreationThreshold and timeSinceLastAcceptableThreshold must not be null",
+                           },
+                       });
         }
     }
 }

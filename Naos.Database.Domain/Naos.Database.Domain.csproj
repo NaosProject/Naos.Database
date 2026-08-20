@@ -285,6 +285,9 @@
     <Compile Include="Models\Classes\Management\ExpectedRecordWithinThresholdReport.designer.cs">
       <DependentUpon>ExpectedRecordWithinThresholdReport.cs</DependentUpon>
     </Compile>
+    <Compile Include="Models\Classes\Management\RecordExpectedToBeHandled.designer.cs">
+      <DependentUpon>RecordExpectedToBeHandled.cs</DependentUpon>
+    </Compile>
     <Compile Include="Models\Classes\Management\RecordExpectedToBeHandledReport.cs" />
     <Compile Include="Models\Classes\Management\ExpectedRecordWithinThresholdReport.cs" />
     <Compile Include="Models\Classes\Management\CheckJobsReport.designer.cs">
@@ -312,9 +315,6 @@
     <Compile Include="Models\Classes\Management\ExpectedJobWithinThreshold.cs" />
     <Compile Include="Models\Classes\Management\ExpectedRecordWithinThreshold.cs" />
     <Compile Include="Models\Classes\Management\RecordExpectedToBeHandled.cs" />
-    <Compile Include="Models\Classes\Management\RecordExpectedToBeHandled.designer.cs">
-      <DependentUpon>RecordExpectedToBeHandled.cs</DependentUpon>
-    </Compile>
     <Compile Include="Models\Classes\Management\RecordExpectedToBeHandledReport.designer.cs">
       <DependentUpon>RecordExpectedToBeHandledReport.cs</DependentUpon>
     </Compile>

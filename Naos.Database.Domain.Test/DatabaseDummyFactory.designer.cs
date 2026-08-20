@@ -654,7 +654,8 @@ namespace Naos.Database.Domain.Test
                                  A.Dummy<string>(),
                                  A.Dummy<RecordFilter>(),
                                  A.Dummy<HandlingFilter>(),
-                                 A.Dummy<TimeSpan>()));
+                                 A.Dummy<TimeSpan?>(),
+                                 A.Dummy<TimeSpan?>()));
 
             AutoFixtureBackedDummyFactory.AddDummyCreator(
                 () => new RecordExpectedToBeHandledReport(

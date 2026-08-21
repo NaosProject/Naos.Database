@@ -168,30 +168,30 @@ namespace Naos.Database.Domain
                     if (handlingStatusMap.Any())
                     {
                         if ((eventExpectedToBeHandled.TimeSinceRecordCreationThreshold == TimeSpan.Zero) ||
-                            (eventExpectedToBeHandled.TimeSinceLastAcceptableThreshold == TimeSpan.Zero))
+                            (eventExpectedToBeHandled.TimeSinceEnteringUnacceptableStateThreshold == TimeSpan.Zero))
                         {
                             // if there isn't a threshold to check then do not spend time on subsequent calls.
                             status = CheckStatus.Failure;
                         }
                         else
                         {
-                            // found records in invalid state but need to check threshold.
+                            // found records in unacceptable state but need to check threshold.
                             foreach (var recordIdToHandlingStatus in handlingStatusMap)
                             {
+                                var recordMetadata = stream.Execute(
+                                    new StandardGetLatestRecordOp(
+                                        new RecordFilter(internalRecordIds: new[] { recordIdToHandlingStatus.Key, }),
+                                        streamRecordItemsToInclude: StreamRecordItemsToInclude.MetadataOnly));
+
                                 // check since record created
                                 if (eventExpectedToBeHandled.TimeSinceRecordCreationThreshold != null)
                                 {
-                                    var latestRecordMetadata = stream.Execute(
-                                        new StandardGetLatestRecordOp(
-                                            new RecordFilter(internalRecordIds: new[] { recordIdToHandlingStatus.Key, }),
-                                            streamRecordItemsToInclude: StreamRecordItemsToInclude.MetadataOnly));
-
-                                    var maxAcceptableTimestamp = latestRecordMetadata
+                                    var timestampAtThreshold = recordMetadata
                                         .Metadata
                                         .TimestampUtc
                                         .Add((TimeSpan)eventExpectedToBeHandled.TimeSinceRecordCreationThreshold);
 
-                                    if (utcNow > maxAcceptableTimestamp)
+                                    if (utcNow > timestampAtThreshold)
                                     {
                                         status = CheckStatus.Failure;
                                         break;
@@ -199,7 +199,7 @@ namespace Naos.Database.Domain
                                 }
 
                                 // check since last acceptable handling state
-                                if (eventExpectedToBeHandled.TimeSinceLastAcceptableThreshold != null)
+                                if (eventExpectedToBeHandled.TimeSinceEnteringUnacceptableStateThreshold != null)
                                 {
                                     if (eventExpectedToBeHandled.UnacceptableHandlingFilter.Tags?.Count > 0)
                                     {
@@ -210,43 +210,52 @@ namespace Naos.Database.Domain
                                         .Execute(new StandardGetHandlingHistoryOp(
                                             recordIdToHandlingStatus.Key,
                                             eventExpectedToBeHandled.Concern))
-                                        .OrderByDescending(_ => _.TimestampUtc)
+                                        .Where(_ => _.Status != HandlingStatus.AvailableByDefault) // this is sometimes, but not always injected and when it's injected the timestamp is the same timestamp as the earliest entry timestamp, not the record created timestamp
+                                        .OrderByDescending(_ => _.InternalHandlingEntryId)
                                         .ToList();
+
+                                    // Use record created time as first entry (in the timeseries) with status AvailableByDefault
+                                    streamRecordHandlingEntriesTimeDescending.Add(
+                                        new StreamRecordHandlingEntry(
+                                            0,
+                                            recordIdToHandlingStatus.Key,
+                                            eventExpectedToBeHandled.Concern,
+                                            HandlingStatus.AvailableByDefault,
+                                            null,
+                                            null,
+                                            recordMetadata.Metadata.TimestampUtc));
 
                                     var unacceptableStatuses =
                                         eventExpectedToBeHandled.UnacceptableHandlingFilter.CurrentHandlingStatuses ??
                                         new List<HandlingStatus>();
 
-                                    DateTime? timestampOfLastAcceptableHandlingEntry = null;
+                                    DateTime? timestampOfUnacceptableHandlingEntryToUse = null;
 
                                     foreach (var streamRecordHandlingEntry in streamRecordHandlingEntriesTimeDescending)
                                     {
-                                        if (!unacceptableStatuses.Contains(streamRecordHandlingEntry.Status))
+                                        if (unacceptableStatuses.Contains(streamRecordHandlingEntry.Status))
                                         {
-                                            timestampOfLastAcceptableHandlingEntry = streamRecordHandlingEntry.TimestampUtc;
+                                            timestampOfUnacceptableHandlingEntryToUse = streamRecordHandlingEntry.TimestampUtc;
+                                        }
+                                        else
+                                        {
                                             break;
                                         }
                                     }
 
-                                    // If none of the handling entries are in an acceptable state then
-                                    // set the "start" time to the time the record was created.
-                                    if (timestampOfLastAcceptableHandlingEntry == null)
+                                    // timestampOfUnacceptableHandlingEntryToUse should only be null if, in the time we got
+                                    // the handling status of the record and the time we got the handling history, the
+                                    // record is now in an acceptable handling state.
+                                    if (timestampOfUnacceptableHandlingEntryToUse != null)
                                     {
-                                        var latestRecordMetadata = stream.Execute(
-                                            new StandardGetLatestRecordOp(
-                                                new RecordFilter(internalRecordIds: new[] { recordIdToHandlingStatus.Key, }),
-                                                streamRecordItemsToInclude: StreamRecordItemsToInclude.MetadataOnly));
+                                        var timestampAtThreshold = ((DateTime)timestampOfUnacceptableHandlingEntryToUse)
+                                            .Add((TimeSpan)eventExpectedToBeHandled.TimeSinceEnteringUnacceptableStateThreshold);
 
-                                        timestampOfLastAcceptableHandlingEntry = latestRecordMetadata.Metadata.TimestampUtc;
-                                    }
-
-                                    var maxAcceptableTimestamp = ((DateTime)timestampOfLastAcceptableHandlingEntry)
-                                        .Add((TimeSpan)eventExpectedToBeHandled.TimeSinceLastAcceptableThreshold);
-
-                                    if (utcNow > maxAcceptableTimestamp)
-                                    {
-                                        status = CheckStatus.Failure;
-                                        break;
+                                        if (utcNow > timestampAtThreshold)
+                                        {
+                                            status = CheckStatus.Failure;
+                                            break;
+                                        }
                                     }
                                 }
                             }

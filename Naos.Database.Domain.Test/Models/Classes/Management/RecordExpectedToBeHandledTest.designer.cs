@@ -48,7 +48,7 @@ namespace Naos.Database.Domain.Test
                         var result = new SystemUnderTestExpectedStringRepresentation<RecordExpectedToBeHandled>
                         {
                             SystemUnderTest = systemUnderTest,
-                            ExpectedStringRepresentation = Invariant($"Naos.Database.Domain.RecordExpectedToBeHandled: Id = {systemUnderTest.Id?.ToString(CultureInfo.InvariantCulture) ?? "<null>"}, Concern = {systemUnderTest.Concern?.ToString(CultureInfo.InvariantCulture) ?? "<null>"}, RecordFilter = {systemUnderTest.RecordFilter?.ToString() ?? "<null>"}, UnacceptableHandlingFilter = {systemUnderTest.UnacceptableHandlingFilter?.ToString() ?? "<null>"}, TimeSinceRecordCreationThreshold = {systemUnderTest.TimeSinceRecordCreationThreshold?.ToString() ?? "<null>"}, TimeSinceLastAcceptableThreshold = {systemUnderTest.TimeSinceLastAcceptableThreshold?.ToString() ?? "<null>"}."),
+                            ExpectedStringRepresentation = Invariant($"Naos.Database.Domain.RecordExpectedToBeHandled: Id = {systemUnderTest.Id?.ToString(CultureInfo.InvariantCulture) ?? "<null>"}, Concern = {systemUnderTest.Concern?.ToString(CultureInfo.InvariantCulture) ?? "<null>"}, RecordFilter = {systemUnderTest.RecordFilter?.ToString() ?? "<null>"}, UnacceptableHandlingFilter = {systemUnderTest.UnacceptableHandlingFilter?.ToString() ?? "<null>"}, TimeSinceRecordCreationThreshold = {systemUnderTest.TimeSinceRecordCreationThreshold?.ToString() ?? "<null>"}, TimeSinceEnteringUnacceptableStateThreshold = {systemUnderTest.TimeSinceEnteringUnacceptableStateThreshold?.ToString() ?? "<null>"}."),
                         };
 
                         return result;
@@ -70,7 +70,7 @@ namespace Naos.Database.Domain.Test
                                              referenceObject.RecordFilter,
                                              referenceObject.UnacceptableHandlingFilter,
                                              referenceObject.TimeSinceRecordCreationThreshold,
-                                             referenceObject.TimeSinceLastAcceptableThreshold);
+                                             referenceObject.TimeSinceEnteringUnacceptableStateThreshold);
 
                         return result;
                     },
@@ -91,7 +91,7 @@ namespace Naos.Database.Domain.Test
                                              referenceObject.RecordFilter,
                                              referenceObject.UnacceptableHandlingFilter,
                                              referenceObject.TimeSinceRecordCreationThreshold,
-                                             referenceObject.TimeSinceLastAcceptableThreshold);
+                                             referenceObject.TimeSinceEnteringUnacceptableStateThreshold);
 
                         return result;
                     },
@@ -112,7 +112,7 @@ namespace Naos.Database.Domain.Test
                                              referenceObject.RecordFilter,
                                              referenceObject.UnacceptableHandlingFilter,
                                              referenceObject.TimeSinceRecordCreationThreshold,
-                                             referenceObject.TimeSinceLastAcceptableThreshold);
+                                             referenceObject.TimeSinceEnteringUnacceptableStateThreshold);
 
                         return result;
                     },
@@ -133,7 +133,7 @@ namespace Naos.Database.Domain.Test
                                              referenceObject.RecordFilter,
                                              referenceObject.UnacceptableHandlingFilter,
                                              referenceObject.TimeSinceRecordCreationThreshold,
-                                             referenceObject.TimeSinceLastAcceptableThreshold);
+                                             referenceObject.TimeSinceEnteringUnacceptableStateThreshold);
 
                         return result;
                     },
@@ -154,7 +154,7 @@ namespace Naos.Database.Domain.Test
                                              null,
                                              referenceObject.UnacceptableHandlingFilter,
                                              referenceObject.TimeSinceRecordCreationThreshold,
-                                             referenceObject.TimeSinceLastAcceptableThreshold);
+                                             referenceObject.TimeSinceEnteringUnacceptableStateThreshold);
 
                         return result;
                     },
@@ -175,7 +175,7 @@ namespace Naos.Database.Domain.Test
                                              referenceObject.RecordFilter,
                                              null,
                                              referenceObject.TimeSinceRecordCreationThreshold,
-                                             referenceObject.TimeSinceLastAcceptableThreshold);
+                                             referenceObject.TimeSinceEnteringUnacceptableStateThreshold);
 
                         return result;
                     },
@@ -200,7 +200,7 @@ namespace Naos.Database.Domain.Test
                                                       referenceObject.RecordFilter,
                                                       referenceObject.UnacceptableHandlingFilter,
                                                       referenceObject.TimeSinceRecordCreationThreshold,
-                                                      referenceObject.TimeSinceLastAcceptableThreshold),
+                                                      referenceObject.TimeSinceEnteringUnacceptableStateThreshold),
                             ExpectedPropertyValue = referenceObject.Id,
                         };
 
@@ -224,7 +224,7 @@ namespace Naos.Database.Domain.Test
                                                       referenceObject.RecordFilter,
                                                       referenceObject.UnacceptableHandlingFilter,
                                                       referenceObject.TimeSinceRecordCreationThreshold,
-                                                      referenceObject.TimeSinceLastAcceptableThreshold),
+                                                      referenceObject.TimeSinceEnteringUnacceptableStateThreshold),
                             ExpectedPropertyValue = referenceObject.Concern,
                         };
 
@@ -248,7 +248,7 @@ namespace Naos.Database.Domain.Test
                                                       referenceObject.RecordFilter,
                                                       referenceObject.UnacceptableHandlingFilter,
                                                       referenceObject.TimeSinceRecordCreationThreshold,
-                                                      referenceObject.TimeSinceLastAcceptableThreshold),
+                                                      referenceObject.TimeSinceEnteringUnacceptableStateThreshold),
                             ExpectedPropertyValue = referenceObject.RecordFilter,
                         };
 
@@ -272,7 +272,7 @@ namespace Naos.Database.Domain.Test
                                                       referenceObject.RecordFilter,
                                                       referenceObject.UnacceptableHandlingFilter,
                                                       referenceObject.TimeSinceRecordCreationThreshold,
-                                                      referenceObject.TimeSinceLastAcceptableThreshold),
+                                                      referenceObject.TimeSinceEnteringUnacceptableStateThreshold),
                             ExpectedPropertyValue = referenceObject.UnacceptableHandlingFilter,
                         };
 
@@ -296,7 +296,7 @@ namespace Naos.Database.Domain.Test
                                                       referenceObject.RecordFilter,
                                                       referenceObject.UnacceptableHandlingFilter,
                                                       referenceObject.TimeSinceRecordCreationThreshold,
-                                                      referenceObject.TimeSinceLastAcceptableThreshold),
+                                                      referenceObject.TimeSinceEnteringUnacceptableStateThreshold),
                             ExpectedPropertyValue = referenceObject.TimeSinceRecordCreationThreshold,
                         };
 
@@ -307,7 +307,7 @@ namespace Naos.Database.Domain.Test
             .AddScenario(() =>
                 new ConstructorPropertyAssignmentTestScenario<RecordExpectedToBeHandled>
                 {
-                    Name = "TimeSinceLastAcceptableThreshold should return same 'timeSinceLastAcceptableThreshold' parameter passed to constructor when getting",
+                    Name = "TimeSinceEnteringUnacceptableStateThreshold should return same 'timeSinceEnteringUnacceptableStateThreshold' parameter passed to constructor when getting",
                     SystemUnderTestExpectedPropertyValueFunc = () =>
                     {
                         var referenceObject = A.Dummy<RecordExpectedToBeHandled>();
@@ -320,13 +320,13 @@ namespace Naos.Database.Domain.Test
                                                       referenceObject.RecordFilter,
                                                       referenceObject.UnacceptableHandlingFilter,
                                                       referenceObject.TimeSinceRecordCreationThreshold,
-                                                      referenceObject.TimeSinceLastAcceptableThreshold),
-                            ExpectedPropertyValue = referenceObject.TimeSinceLastAcceptableThreshold,
+                                                      referenceObject.TimeSinceEnteringUnacceptableStateThreshold),
+                            ExpectedPropertyValue = referenceObject.TimeSinceEnteringUnacceptableStateThreshold,
                         };
 
                         return result;
                     },
-                    PropertyName = "TimeSinceLastAcceptableThreshold",
+                    PropertyName = "TimeSinceEnteringUnacceptableStateThreshold",
                 });
 
         private static readonly DeepCloneWithTestScenarios<RecordExpectedToBeHandled> DeepCloneWithTestScenarios = new DeepCloneWithTestScenarios<RecordExpectedToBeHandled>()
@@ -433,18 +433,18 @@ namespace Naos.Database.Domain.Test
             .AddScenario(() =>
                 new DeepCloneWithTestScenario<RecordExpectedToBeHandled>
                 {
-                    Name = "DeepCloneWithTimeSinceLastAcceptableThreshold should deep clone object and replace TimeSinceLastAcceptableThreshold with the provided timeSinceLastAcceptableThreshold",
-                    WithPropertyName = "TimeSinceLastAcceptableThreshold",
+                    Name = "DeepCloneWithTimeSinceEnteringUnacceptableStateThreshold should deep clone object and replace TimeSinceEnteringUnacceptableStateThreshold with the provided timeSinceEnteringUnacceptableStateThreshold",
+                    WithPropertyName = "TimeSinceEnteringUnacceptableStateThreshold",
                     SystemUnderTestDeepCloneWithValueFunc = () =>
                     {
                         var systemUnderTest = A.Dummy<RecordExpectedToBeHandled>();
 
-                        var referenceObject = A.Dummy<RecordExpectedToBeHandled>().ThatIs(_ => !systemUnderTest.TimeSinceLastAcceptableThreshold.IsEqualTo(_.TimeSinceLastAcceptableThreshold));
+                        var referenceObject = A.Dummy<RecordExpectedToBeHandled>().ThatIs(_ => !systemUnderTest.TimeSinceEnteringUnacceptableStateThreshold.IsEqualTo(_.TimeSinceEnteringUnacceptableStateThreshold));
 
                         var result = new SystemUnderTestDeepCloneWithValue<RecordExpectedToBeHandled>
                         {
                             SystemUnderTest = systemUnderTest,
-                            DeepCloneWithValue = referenceObject.TimeSinceLastAcceptableThreshold,
+                            DeepCloneWithValue = referenceObject.TimeSinceEnteringUnacceptableStateThreshold,
                         };
 
                         return result;
@@ -467,7 +467,7 @@ namespace Naos.Database.Domain.Test
                                 ReferenceObjectForEquatableTestScenarios.RecordFilter,
                                 ReferenceObjectForEquatableTestScenarios.UnacceptableHandlingFilter,
                                 ReferenceObjectForEquatableTestScenarios.TimeSinceRecordCreationThreshold,
-                                ReferenceObjectForEquatableTestScenarios.TimeSinceLastAcceptableThreshold),
+                                ReferenceObjectForEquatableTestScenarios.TimeSinceEnteringUnacceptableStateThreshold),
                     },
                     ObjectsThatAreNotEqualToReferenceObject = new RecordExpectedToBeHandled[]
                     {
@@ -477,42 +477,42 @@ namespace Naos.Database.Domain.Test
                                 ReferenceObjectForEquatableTestScenarios.RecordFilter,
                                 ReferenceObjectForEquatableTestScenarios.UnacceptableHandlingFilter,
                                 ReferenceObjectForEquatableTestScenarios.TimeSinceRecordCreationThreshold,
-                                ReferenceObjectForEquatableTestScenarios.TimeSinceLastAcceptableThreshold),
+                                ReferenceObjectForEquatableTestScenarios.TimeSinceEnteringUnacceptableStateThreshold),
                         new RecordExpectedToBeHandled(
                                 ReferenceObjectForEquatableTestScenarios.Id,
                                 A.Dummy<RecordExpectedToBeHandled>().Whose(_ => !_.Concern.IsEqualTo(ReferenceObjectForEquatableTestScenarios.Concern)).Concern,
                                 ReferenceObjectForEquatableTestScenarios.RecordFilter,
                                 ReferenceObjectForEquatableTestScenarios.UnacceptableHandlingFilter,
                                 ReferenceObjectForEquatableTestScenarios.TimeSinceRecordCreationThreshold,
-                                ReferenceObjectForEquatableTestScenarios.TimeSinceLastAcceptableThreshold),
+                                ReferenceObjectForEquatableTestScenarios.TimeSinceEnteringUnacceptableStateThreshold),
                         new RecordExpectedToBeHandled(
                                 ReferenceObjectForEquatableTestScenarios.Id,
                                 ReferenceObjectForEquatableTestScenarios.Concern,
                                 A.Dummy<RecordExpectedToBeHandled>().Whose(_ => !_.RecordFilter.IsEqualTo(ReferenceObjectForEquatableTestScenarios.RecordFilter)).RecordFilter,
                                 ReferenceObjectForEquatableTestScenarios.UnacceptableHandlingFilter,
                                 ReferenceObjectForEquatableTestScenarios.TimeSinceRecordCreationThreshold,
-                                ReferenceObjectForEquatableTestScenarios.TimeSinceLastAcceptableThreshold),
+                                ReferenceObjectForEquatableTestScenarios.TimeSinceEnteringUnacceptableStateThreshold),
                         new RecordExpectedToBeHandled(
                                 ReferenceObjectForEquatableTestScenarios.Id,
                                 ReferenceObjectForEquatableTestScenarios.Concern,
                                 ReferenceObjectForEquatableTestScenarios.RecordFilter,
                                 A.Dummy<RecordExpectedToBeHandled>().Whose(_ => !_.UnacceptableHandlingFilter.IsEqualTo(ReferenceObjectForEquatableTestScenarios.UnacceptableHandlingFilter)).UnacceptableHandlingFilter,
                                 ReferenceObjectForEquatableTestScenarios.TimeSinceRecordCreationThreshold,
-                                ReferenceObjectForEquatableTestScenarios.TimeSinceLastAcceptableThreshold),
+                                ReferenceObjectForEquatableTestScenarios.TimeSinceEnteringUnacceptableStateThreshold),
                         new RecordExpectedToBeHandled(
                                 ReferenceObjectForEquatableTestScenarios.Id,
                                 ReferenceObjectForEquatableTestScenarios.Concern,
                                 ReferenceObjectForEquatableTestScenarios.RecordFilter,
                                 ReferenceObjectForEquatableTestScenarios.UnacceptableHandlingFilter,
                                 A.Dummy<RecordExpectedToBeHandled>().Whose(_ => !_.TimeSinceRecordCreationThreshold.IsEqualTo(ReferenceObjectForEquatableTestScenarios.TimeSinceRecordCreationThreshold)).TimeSinceRecordCreationThreshold,
-                                ReferenceObjectForEquatableTestScenarios.TimeSinceLastAcceptableThreshold),
+                                ReferenceObjectForEquatableTestScenarios.TimeSinceEnteringUnacceptableStateThreshold),
                         new RecordExpectedToBeHandled(
                                 ReferenceObjectForEquatableTestScenarios.Id,
                                 ReferenceObjectForEquatableTestScenarios.Concern,
                                 ReferenceObjectForEquatableTestScenarios.RecordFilter,
                                 ReferenceObjectForEquatableTestScenarios.UnacceptableHandlingFilter,
                                 ReferenceObjectForEquatableTestScenarios.TimeSinceRecordCreationThreshold,
-                                A.Dummy<RecordExpectedToBeHandled>().Whose(_ => !_.TimeSinceLastAcceptableThreshold.IsEqualTo(ReferenceObjectForEquatableTestScenarios.TimeSinceLastAcceptableThreshold)).TimeSinceLastAcceptableThreshold),
+                                A.Dummy<RecordExpectedToBeHandled>().Whose(_ => !_.TimeSinceEnteringUnacceptableStateThreshold.IsEqualTo(ReferenceObjectForEquatableTestScenarios.TimeSinceEnteringUnacceptableStateThreshold)).TimeSinceEnteringUnacceptableStateThreshold),
                     },
                     ObjectsThatAreNotOfTheSameTypeAsReferenceObject = new object[]
                     {
@@ -843,7 +843,7 @@ namespace Naos.Database.Domain.Test
             [SuppressMessage("Microsoft.Naming", "CA2204:Literals should be spelled correctly")]
             public static void DeepCloneWith___Should_deep_clone_object_and_replace_the_associated_property_with_the_provided_value___When_called()
             {
-                var propertyNames = new string[] { "Id", "Concern", "RecordFilter", "UnacceptableHandlingFilter", "TimeSinceRecordCreationThreshold", "TimeSinceLastAcceptableThreshold" };
+                var propertyNames = new string[] { "Id", "Concern", "RecordFilter", "UnacceptableHandlingFilter", "TimeSinceRecordCreationThreshold", "TimeSinceEnteringUnacceptableStateThreshold" };
 
                 var scenarios = DeepCloneWithTestScenarios.ValidateAndPrepareForTesting();
 

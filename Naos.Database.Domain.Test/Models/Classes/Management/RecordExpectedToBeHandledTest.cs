@@ -59,7 +59,7 @@ namespace Naos.Database.Domain.Test
                    () =>
                        new ConstructorArgumentValidationTestScenario<RecordExpectedToBeHandled>
                        {
-                           Name = "constructor should throw ArgumentOutOfRangeException when parameter 'timeSinceLastAcceptableThreshold' is less than TimeSpan.Zero scenario",
+                           Name = "constructor should throw ArgumentOutOfRangeException when parameter 'timeSinceEnteringUnacceptableStateThreshold' is less than TimeSpan.Zero scenario",
                            ConstructionFunc = () =>
                            {
                                var referenceObject = A.Dummy<RecordExpectedToBeHandled>();
@@ -77,14 +77,14 @@ namespace Naos.Database.Domain.Test
                            ExpectedExceptionType = typeof(ArgumentOutOfRangeException),
                            ExpectedExceptionMessageContains = new[]
                            {
-                               "timeSinceLastAcceptableThreshold",
+                               "timeSinceEnteringUnacceptableStateThreshold",
                            },
                        })
                .AddScenario(
                    () =>
                        new ConstructorArgumentValidationTestScenario<RecordExpectedToBeHandled>
                        {
-                           Name = "constructor should throw ArgumentException when parameters 'timeSinceRecordCreationThreshold' and 'timeSinceLastAcceptableThreshold' are null",
+                           Name = "constructor should throw ArgumentException when parameters 'timeSinceRecordCreationThreshold' and 'timeSinceEnteringUnacceptableStateThreshold' are null",
                            ConstructionFunc = () =>
                            {
                                var referenceObject = A.Dummy<RecordExpectedToBeHandled>();
@@ -102,7 +102,7 @@ namespace Naos.Database.Domain.Test
                            ExpectedExceptionType = typeof(ArgumentException),
                            ExpectedExceptionMessageContains = new[]
                            {
-                               "One of timeSinceRecordCreationThreshold and timeSinceLastAcceptableThreshold must not be null",
+                               "One of timeSinceRecordCreationThreshold and timeSinceEnteringUnacceptableStateThreshold must not be null",
                            },
                        });
         }

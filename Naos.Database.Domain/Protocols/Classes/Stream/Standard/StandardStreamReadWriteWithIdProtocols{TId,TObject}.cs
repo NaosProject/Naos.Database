@@ -6,7 +6,6 @@
 
 namespace Naos.Database.Domain
 {
-    using System;
     using System.Collections.Generic;
     using System.Diagnostics.CodeAnalysis;
     using System.Linq;
@@ -16,7 +15,6 @@ namespace Naos.Database.Domain
     using OBeautifulCode.Representation.System;
     using OBeautifulCode.Serialization;
     using OBeautifulCode.Type;
-    using static System.FormattableString;
 
     /// <summary>
     /// Set of protocols to execute read and write operations on a stream,
@@ -135,16 +133,8 @@ namespace Naos.Database.Domain
         {
             operation.MustForArg(nameof(operation)).NotBeNull();
 
-            // We are supporting OrderRecordsBy to future-proof the introduction of OrderRecordsBy.RecordTimestamp.
-            // It doesn't make sense to order by internal record id because multiple locators may be used and ids
-            // across locators can't really be compared.
-            // The end user might think they are ordering by time when they are not.
-            if (operation.OrderRecordsBy != OrderRecordsBy.Random)
-            {
-                throw new NotSupportedException(Invariant($"{nameof(OrderRecordsBy)} {operation.OrderRecordsBy} is not supported."));
-            }
-
-            var result = new List<TObject>();
+            // Map each locator to the ids to query in that locator (null means: all ids in that locator).
+            Dictionary<IResourceLocator, List<StringSerializedIdentifier>> locatorToIdsMap;
 
             if ((operation.Ids != null) && operation.Ids.Any())
             {
@@ -154,120 +144,65 @@ namespace Naos.Database.Domain
                 // can make it IEquatable<NewImplementation> and the below will work fine.  In the worst case, if they
                 // do not make their implementation IEquatable, then the foreach below will iterate through each id
                 // which is equivalent to calling GetLatestObjectByIdOp<TId, TObject> in a loop.
-                var locatorToIdsMap = operation.Ids
+                locatorToIdsMap = operation.Ids
                     .Select(_ => new { Id = _, Locator = this.locatorProtocol.Execute(new GetResourceLocatorByIdOp<TId>(_)) })
                     .GroupBy(_ => _.Locator)
-                    .ToDictionary(_ => _.Key, _ => _.Select(i => i.Id).ToList());
-
-                foreach (var locator in locatorToIdsMap.Keys)
-                {
-                    var ids = locatorToIdsMap[locator];
-
-                    var stringSerializedIdentifiers = ids
-                        .Select(_ => this.stream.GetStringSerializedIdentifier(_))
-                        .ToList();
-
-                    var internalRecordIdsOp = new StandardGetInternalRecordIdsOp(
-                        new RecordFilter(
-                            ids: stringSerializedIdentifiers,
-                            idTypes: new[] { typeof(TId).ToRepresentation() },
-                            objectTypes: new[] { typeof(TObject).ToRepresentation() },
-                            versionMatchStrategy: operation.VersionMatchStrategy,
-                            tags: operation.TagsToMatch,
-                            tagMatchStrategy: operation.TagMatchStrategy,
-                            deprecatedIdTypes: operation.DeprecatedIdTypes),
-                        RecordNotFoundStrategy.ReturnDefault, // Here we are hard coding to ReturnDefault because we cannot evaluate the strategy until we've pulled records from all locators
-                        new RecordsToFilterCriteria(
-                            RecordsToFilterSelectionStrategy.LatestByIdAndObjectType,
-                            operation.VersionMatchStrategy),
-                        locator);
-
-                    var internalRecordIds = this.stream.Execute(internalRecordIdsOp);
-
-                    if (internalRecordIds.Any())
-                    {
-                        // ReSharper disable once RedundantArgumentDefaultValue - want to be explicit about RecordNotFoundStrategy and also add a comment
-                        var thisLocatorRecords = internalRecordIds
-                            .Select(_ => this.stream.Execute(
-                                new StandardGetLatestRecordOp(
-                                    new RecordFilter(
-                                        internalRecordIds: new[]
-                                        {
-                                        _,
-                                        }),
-                                    RecordNotFoundStrategy.ReturnDefault, // See comment above.  We specifically do NOT want to chain-thru operation.RecordNotFoundStrategy here.  If that strategy is Throw and all records disappear in-between the call above and this call, then effectively those records don't exist and we should continue looping thru locators.
-                                    specifiedResourceLocator: locator)))
-                            .ToList();
-
-                        var thisLocatorObjects = thisLocatorRecords
-                            .Select(_ => _.GetDescribedSerialization().DeserializePayloadUsingSpecificFactory<TObject>(
-                                this.stream.SerializerFactory))
-                            .ToList();
-
-                        result.AddRange(thisLocatorObjects);
-                    }
-                }
-
-                switch (operation.RecordNotFoundStrategy)
-                {
-                    case RecordNotFoundStrategy.ReturnDefault:
-                        break;  // result list starts off empty, so if no records found then the result is correct.
-                    case RecordNotFoundStrategy.Throw:
-                        if (!result.Any())
-                        {
-                            throw new InvalidOperationException(Invariant($"Expected stream {this.stream.StreamRepresentation} to contain a matching record(s) for {operation}, none were found and {nameof(operation.RecordNotFoundStrategy)} is '{operation.RecordNotFoundStrategy}'."));
-                        }
-
-                        break;
-                    default:
-                        throw new NotSupportedException(Invariant($"{nameof(RecordNotFoundStrategy)} {operation.RecordNotFoundStrategy} is not supported."));
-                }
+                    .ToDictionary(
+                        _ => _.Key,
+                        _ => _.Select(i => this.stream.GetStringSerializedIdentifier(i.Id)).ToList());
             }
             else
             {
-                var allLocators = this.stream.ResourceLocatorProtocols.Execute(new GetAllResourceLocatorsOp());
-
-                foreach (var locator in allLocators)
-                {
-                    var internalRecordIdsOp = new StandardGetInternalRecordIdsOp(
-                        new RecordFilter(
-                            objectTypes: new[] { typeof(TObject).ToRepresentation() },
-                            idTypes: new[] { typeof(TId).ToRepresentation() },
-                            versionMatchStrategy: operation.VersionMatchStrategy,
-                            tags: operation.TagsToMatch,
-                            tagMatchStrategy: operation.TagMatchStrategy,
-                            deprecatedIdTypes: operation.DeprecatedIdTypes),
-                        operation.RecordNotFoundStrategy,
-                        new RecordsToFilterCriteria(
-                            RecordsToFilterSelectionStrategy.LatestByIdAndObjectType,
-                            operation.VersionMatchStrategy),
-                        specifiedResourceLocator: locator);
-
-                    var internalRecordIds = this.stream.Execute(internalRecordIdsOp);
-
-                    if (internalRecordIds.Any())
-                    {
-                        var records = internalRecordIds
-                            .Select(_ => this.stream.Execute(
-                                new StandardGetLatestRecordOp(
-                                    new RecordFilter(
-                                        internalRecordIds: new[]
-                                        {
-                                            _,
-                                        }),
-                                    operation.RecordNotFoundStrategy,
-                                    specifiedResourceLocator: locator)))
-                            .ToList();
-
-                        var objects = records
-                            .Select(_ => _.GetDescribedSerialization().DeserializePayloadUsingSpecificFactory<TObject>(
-                                this.stream.SerializerFactory))
-                            .ToList();
-
-                        result.AddRange(objects);
-                    }
-                }
+                locatorToIdsMap = this.stream.ResourceLocatorProtocols.Execute(new GetAllResourceLocatorsOp())
+                    .ToDictionary(_ => _, _ => (List<StringSerializedIdentifier>)null);
             }
+
+            StandardStreamReadWriteProtocols.ThrowIfOrderRecordsByNotSupportedForLocatorCount(operation.OrderRecordsBy, locatorToIdsMap.Count);
+
+            var records = new List<StreamRecord>();
+
+            foreach (var locator in locatorToIdsMap.Keys)
+            {
+                var internalRecordIdsOp = new StandardGetInternalRecordIdsOp(
+                    new RecordFilter(
+                        ids: locatorToIdsMap[locator],
+                        idTypes: new[] { typeof(TId).ToRepresentation() },
+                        objectTypes: new[] { typeof(TObject).ToRepresentation() },
+                        versionMatchStrategy: operation.VersionMatchStrategy,
+                        tags: operation.TagsToMatch,
+                        tagMatchStrategy: operation.TagMatchStrategy,
+                        deprecatedIdTypes: operation.DeprecatedIdTypes),
+                    RecordNotFoundStrategy.ReturnDefault, // Hard coded because we cannot evaluate the strategy until we've pulled records from all locators.
+                    new RecordsToFilterCriteria(
+                        RecordsToFilterSelectionStrategy.LatestByIdAndObjectType,
+                        operation.VersionMatchStrategy),
+                    locator);
+
+                var internalRecordIds = this.stream.Execute(internalRecordIdsOp);
+
+                // ReSharper disable once RedundantArgumentDefaultValue - want to be explicit about RecordNotFoundStrategy and also add a comment
+                var thisLocatorRecords = internalRecordIds
+                    .Select(_ => this.stream.Execute(
+                        new StandardGetLatestRecordOp(
+                            new RecordFilter(
+                                internalRecordIds: new[]
+                                {
+                                    _,
+                                }),
+                            RecordNotFoundStrategy.ReturnDefault, // See comment above.  If a record disappears in-between the call above and this call, then effectively it doesn't exist.
+                            specifiedResourceLocator: locator)))
+                    .Where(_ => _ != null)
+                    .ToList();
+
+                records.AddRange(thisLocatorRecords);
+            }
+
+            StandardStreamReadWriteProtocols.ThrowIfNoRecordsFoundAndRecordNotFoundStrategyIsThrow(this.stream, operation, operation.RecordNotFoundStrategy, records.Any());
+
+            var result = StandardStreamReadWriteProtocols.OrderAndConvertToTypedStreamRecords(
+                records,
+                operation.OrderRecordsBy,
+                _ => _.GetDescribedSerialization().DeserializePayloadUsingSpecificFactory<TObject>(this.stream.SerializerFactory));
 
             return result;
         }

@@ -6,7 +6,6 @@
 
 namespace Naos.Database.Domain
 {
-    using System;
     using System.Collections.Generic;
     using System.Diagnostics.CodeAnalysis;
     using System.Linq;
@@ -15,7 +14,6 @@ namespace Naos.Database.Domain
     using OBeautifulCode.Assertion.Recipes;
     using OBeautifulCode.Representation.System;
     using OBeautifulCode.Type;
-    using static System.FormattableString;
 
     /// <summary>
     /// Set of protocols to execute read and write operations on a stream,
@@ -112,6 +110,7 @@ namespace Naos.Database.Domain
 
             var stringSerializedIdentifier = this.stream.GetStringSerializedIdentifier(operation.Id);
 
+            // ReSharper disable once RedundantArgumentDefaultValue - want to be explicit about RecordNotFoundStrategy and also add a comment
             var internalRecordIdsOp = new StandardGetInternalRecordIdsOp(
                 new RecordFilter(
                     ids: new[]
@@ -129,7 +128,7 @@ namespace Naos.Database.Domain
                     tags: operation.TagsToMatch,
                     tagMatchStrategy: operation.TagMatchStrategy,
                     deprecatedIdTypes: operation.DeprecatedIdTypes),
-                operation.RecordNotFoundStrategy,
+                RecordNotFoundStrategy.ReturnDefault, // Hard coded because we evaluate the strategy at the end of the query.
                 specifiedResourceLocator: locator);
             var internalRecordIds = this.stream.Execute(internalRecordIdsOp);
 
@@ -143,10 +142,13 @@ namespace Naos.Database.Domain
                                     {
                                         _,
                                     }),
-                                operation.RecordNotFoundStrategy,
+                                RecordNotFoundStrategy.ReturnDefault, // See comment above.  If a record disappears in-between the call above and this call, then effectively it doesn't exist.
                                 StreamRecordItemsToInclude.MetadataAndPayload,
                                 locator)))
+                .Where(_ => _ != null)
                 .ToList();
+
+            StandardStreamReadWriteProtocols.ThrowIfNoRecordsFoundAndRecordNotFoundStrategyIsThrow(this.stream, operation, operation.RecordNotFoundStrategy, records.Any());
 
             StreamRecordWithId<TId> ProcessResultItem(
                 StreamRecord inputStreamRecord)
@@ -217,6 +219,7 @@ namespace Naos.Database.Domain
 
             var serializedIdentifier = this.stream.GetStringSerializedIdentifier(operation.Id);
 
+            // ReSharper disable once RedundantArgumentDefaultValue - want to be explicit about RecordNotFoundStrategy and also add a comment
             var internalRecordIdsOp = new StandardGetInternalRecordIdsOp(
                 new RecordFilter(
                     ids: new[]
@@ -234,7 +237,7 @@ namespace Naos.Database.Domain
                     tags: operation.TagsToMatch,
                     tagMatchStrategy: operation.TagMatchStrategy,
                     deprecatedIdTypes: operation.DeprecatedIdTypes),
-                operation.RecordNotFoundStrategy,
+                RecordNotFoundStrategy.ReturnDefault, // Hard coded because we evaluate the strategy at the end of the query.
                 specifiedResourceLocator: locator);
             var internalRecordIds = this.stream.Execute(internalRecordIdsOp);
 
@@ -248,10 +251,13 @@ namespace Naos.Database.Domain
                                     {
                                         _,
                                     }),
-                                operation.RecordNotFoundStrategy,
+                                RecordNotFoundStrategy.ReturnDefault, // See comment above.  If a record disappears in-between the call above and this call, then effectively it doesn't exist.
                                 StreamRecordItemsToInclude.MetadataOnly,
                                 locator)))
+                .Where(_ => _ != null)
                 .ToList();
+
+            StandardStreamReadWriteProtocols.ThrowIfNoRecordsFoundAndRecordNotFoundStrategyIsThrow(this.stream, operation, operation.RecordNotFoundStrategy, records.Any());
 
             StreamRecordMetadata<TId> ProcessResultItem(
                 StreamRecord inputRecord)
@@ -330,12 +336,17 @@ namespace Naos.Database.Domain
         public IReadOnlyList<StreamRecordMetadata<TId>> Execute(
             GetAllRecordsMetadataOp<TId> operation)
         {
+            operation.MustForArg(nameof(operation)).NotBeNull();
+
             var records = new List<StreamRecord>();
 
             var allLocators = this.stream.ResourceLocatorProtocols.Execute(new GetAllResourceLocatorsOp());
 
+            StandardStreamReadWriteProtocols.ThrowIfOrderRecordsByNotSupportedForLocatorCount(operation.OrderRecordsBy, allLocators.Count);
+
             foreach (var locator in allLocators)
             {
+                // ReSharper disable once RedundantArgumentDefaultValue - want to be explicit about RecordNotFoundStrategy and also add a comment
                 var internalRecordIdsOp = new StandardGetInternalRecordIdsOp(
                     new RecordFilter(
                         idTypes: new[] { typeof(TId).ToRepresentation() },
@@ -346,7 +357,7 @@ namespace Naos.Database.Domain
                         deprecatedIdTypes: operation.DeprecatedIdTypes,
                         tags: operation.TagsToMatch,
                         tagMatchStrategy: operation.TagMatchStrategy),
-                    operation.RecordNotFoundStrategy,
+                    RecordNotFoundStrategy.ReturnDefault, // Hard coded because we cannot evaluate the strategy until we've pulled records from all locators.
                     specifiedResourceLocator: locator);
 
                 var internalRecordIds = this.stream.Execute(internalRecordIdsOp);
@@ -361,13 +372,16 @@ namespace Naos.Database.Domain
                                         {
                                             _,
                                         }),
-                                    operation.RecordNotFoundStrategy,
+                                    RecordNotFoundStrategy.ReturnDefault, // See comment above.  If a record disappears in-between the call above and this call, then effectively it doesn't exist.
                                     StreamRecordItemsToInclude.MetadataOnly,
                                     specifiedResourceLocator: locator)))
+                    .Where(_ => _ != null)
                     .ToList();
 
                 records.AddRange(thisLocatorRecords);
             }
+
+            StandardStreamReadWriteProtocols.ThrowIfNoRecordsFoundAndRecordNotFoundStrategyIsThrow(this.stream, operation, operation.RecordNotFoundStrategy, records.Any());
 
             StreamRecordMetadata<TId> ProcessResultItem(
                 StreamRecord inputRecord)
@@ -411,6 +425,8 @@ namespace Naos.Database.Domain
 
             var allLocators = this.stream.ResourceLocatorProtocols.Execute(new GetAllResourceLocatorsOp());
 
+            StandardStreamReadWriteProtocols.ThrowIfOrderRecordsByNotSupportedForLocatorCount(operation.OrderRecordsBy, allLocators.Count);
+
             foreach (var locator in allLocators)
             {
                 var internalRecordIdsOp = new StandardGetInternalRecordIdsOp(
@@ -450,20 +466,7 @@ namespace Naos.Database.Domain
                 records.AddRange(thisLocatorRecords);
             }
 
-            switch (operation.RecordNotFoundStrategy)
-            {
-                case RecordNotFoundStrategy.ReturnDefault:
-                    break;
-                case RecordNotFoundStrategy.Throw:
-                    if (!records.Any())
-                    {
-                        throw new InvalidOperationException(Invariant($"Expected stream {this.stream.StreamRepresentation} to contain a matching record(s) for {operation}, none were found and {nameof(operation.RecordNotFoundStrategy)} is '{operation.RecordNotFoundStrategy}'."));
-                    }
-
-                    break;
-                default:
-                    throw new NotSupportedException(Invariant($"{nameof(RecordNotFoundStrategy)} {operation.RecordNotFoundStrategy} is not supported."));
-            }
+            StandardStreamReadWriteProtocols.ThrowIfNoRecordsFoundAndRecordNotFoundStrategyIsThrow(this.stream, operation, operation.RecordNotFoundStrategy, records.Any());
 
             StreamRecordMetadata<TId> ProcessResultItem(
                 StreamRecord inputRecord)

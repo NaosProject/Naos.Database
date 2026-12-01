@@ -9,6 +9,11 @@ namespace Naos.Database.Domain
     /// <summary>
     /// Determine how to order records on a multiple record query.
     /// </summary>
+    /// <remarks>
+    /// Internal record identifiers are only comparable within a single resource locator.
+    /// A query that spans multiple resource locators only supports <see cref="Random"/>.
+    /// In the future we should add OrderRecordsBy.RecordTimestampAscending and RecordTimestampDescending.
+    /// </remarks>
     public enum OrderRecordsBy
     {
         /// <summary>

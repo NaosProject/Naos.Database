@@ -14,6 +14,13 @@
                 IReadOnlyCollection<TypeRepresentation> deprecatedIdTypes = null,
                 TypeSelectionStrategy typeSelectionStrategy = TypeSelectionStrategy.UseRuntimeType
 
+    If the op can span multiple resource locators, the protocol implementation must:
+    - call StandardStreamReadWriteProtocols.ThrowIfOrderRecordsByNotSupportedForLocatorCount
+      (only OrderRecordsBy.Random is supported across locators).
+    - query each locator with RecordNotFoundStrategy.ReturnDefault, drop null records,
+      and then call StandardStreamReadWriteProtocols.ThrowIfNoRecordsFoundAndRecordNotFoundStrategyIsThrow
+      once at the end of the query.
+
 3. Add extension methods in ReadOnlyStreamExtensions...
 
 4. Add lambda protocols

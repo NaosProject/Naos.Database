@@ -160,6 +160,7 @@ namespace Naos.Database.Domain
         {
             operation.MustForArg(nameof(operation)).NotBeNull();
 
+            // ReSharper disable once RedundantArgumentDefaultValue - want to be explicit about RecordNotFoundStrategy and also add a comment
             var internalRecordIdsOp = new StandardGetInternalRecordIdsOp(
                 new RecordFilter(
                     idTypes: (operation.IdentifierType == null)
@@ -170,10 +171,11 @@ namespace Naos.Database.Domain
                     tags: operation.TagsToMatch,
                     tagMatchStrategy: operation.TagMatchStrategy,
                     deprecatedIdTypes: operation.DeprecatedIdTypes),
-                operation.RecordNotFoundStrategy);
+                RecordNotFoundStrategy.ReturnDefault); // Hard coded because we evaluate the strategy at the end of the query.
 
             var internalRecordIds = this.stream.Execute(internalRecordIdsOp);
 
+            // ReSharper disable once RedundantArgumentDefaultValue - want to be explicit about RecordNotFoundStrategy and also add a comment
             var records = internalRecordIds
                 .Select(_ =>
                     this.stream.Execute(
@@ -183,9 +185,12 @@ namespace Naos.Database.Domain
                                 {
                                     _,
                                 }),
-                            operation.RecordNotFoundStrategy,
+                            RecordNotFoundStrategy.ReturnDefault, // See comment above.  If a record disappears in-between the call above and this call, then effectively it doesn't exist.
                             streamRecordItemsToInclude: StreamRecordItemsToInclude.MetadataAndPayload)))
+                .Where(_ => _ != null)
                 .ToList();
+
+            StandardStreamReadWriteProtocols.ThrowIfNoRecordsFoundAndRecordNotFoundStrategyIsThrow(this.stream, operation, operation.RecordNotFoundStrategy, records.Any());
 
             StreamRecord<TObject> ProcessResultItem(
                 StreamRecord inputStreamRecord)

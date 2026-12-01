@@ -27,7 +27,7 @@ namespace Naos.Database.Domain.Test.MemoryStream
     /// Any test on a <see cref="MemoryStandardStream"/> should also work for a SQL Stream.
     /// In keeping this suite of tests in-sync we ensure standardized test coverage.
     /// </summary>
-    public static class MemoryStandardStreamTest
+    public static partial class MemoryStandardStreamTest
     {
         [Fact]
         public static void StandardGetInternalRecordIds___Should_return_internal_records_ids_of_not_deprecated_records___When_object_has_been_deprecated_and_then_put_again_with_same_id()
@@ -909,6 +909,30 @@ namespace Naos.Database.Domain.Test.MemoryStream
             // Assert
             actual1.AsTest().Must().BeUnorderedEqualTo(expected);
             actual2.AsTest().Must().BeUnorderedEqualTo(expected);
+        }
+
+        [Fact]
+        public static void GetLatestObjectsById_TId_TObject___Should_return_objects_in_specified_order___When_OrderRecordsBy_is_not_Random_and_stream_has_single_locator()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var object1 = A.Dummy<NamedResourceLocator>();
+            var object2 = A.Dummy<NamedResourceLocator>();
+            var object3 = A.Dummy<NamedResourceLocator>();
+
+            stream.PutWithId("id-2", A.Dummy<NamedResourceLocator>());
+            stream.PutWithId("id-1", object1);
+            stream.PutWithId("id-2", object2);
+            stream.PutWithId("id-3", object3);
+
+            // Act
+            var actualAscending = stream.GetLatestObjectsById<string, NamedResourceLocator>(null);
+            var actualDescending = stream.GetLatestObjectsById<string, NamedResourceLocator>(null, orderRecordsBy: OrderRecordsBy.InternalRecordIdDescending);
+
+            // Assert
+            actualAscending.AsTest().Must().BeSequenceEqualTo(new[] { object1, object2, object3 });
+            actualDescending.AsTest().Must().BeSequenceEqualTo(new[] { object3, object2, object1 });
         }
 
         [Fact]

@@ -1156,6 +1156,209 @@ namespace Naos.Database.Domain.Test.MemoryStream
             actual.AsTest().Must().BeOfType<InvalidOperationException>();
         }
 
+        [Fact]
+        public static async Task GetLatestRecordsMetadata_TId_TObject___Should_return_metadata_of_latest_record_of_type_TObject_for_each_id_of_type_TId___When_called()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var id1 = "id-1";
+            var id2 = "id-2";
+            var id3 = "id-3";
+
+            stream.PutWithId(id1, A.Dummy<NamedResourceLocator>());
+            stream.PutWithId(id2, A.Dummy<NamedResourceLocator>());
+            stream.PutWithId(A.Dummy<int>(), A.Dummy<NamedResourceLocator>());
+            stream.PutWithId(id1, A.Dummy<NamedResourceLocator>());
+            stream.PutWithId(id1, A.Dummy<MyObject>());
+            stream.PutWithId(id3, A.Dummy<MyObject>());
+
+            var expected = new[]
+            {
+                GetMetadata(stream, id2, 2),
+                GetMetadata(stream, id1, 4),
+            };
+
+            // Act
+            var actual1 = stream.GetLatestRecordsMetadata<string, NamedResourceLocator>();
+            var actual2 = await stream.GetLatestRecordsMetadataAsync<string, NamedResourceLocator>();
+
+            // Assert
+            actual1.AsTest().Must().BeSequenceEqualTo(expected);
+            actual2.AsTest().Must().BeSequenceEqualTo(expected);
+        }
+
+        [Fact]
+        public static void GetLatestRecordsMetadata_TId_TObject___Should_return_same_result_as_GetLatestRecordsMetadata_TId_with_ObjectType___When_called()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var tags = new[] { A.Dummy<NamedValue<string>>() };
+
+            stream.PutWithId("id-1", A.Dummy<NamedResourceLocator>(), tags: tags);
+            stream.PutWithId("id-2", A.Dummy<NamedResourceLocator>(), tags: tags);
+            stream.PutWithId("id-1", A.Dummy<MyObject>(), tags: tags);
+            stream.PutWithId("id-3", A.Dummy<NamedResourceLocator>());
+            stream.PutWithId("id-2", A.Dummy<NamedResourceLocator>(), tags: tags);
+
+            var expected = stream.GetStreamReadingWithIdProtocols<string>().Execute(
+                new GetLatestRecordsMetadataOp<string>(
+                    objectType: typeof(NamedResourceLocator).ToRepresentation(),
+                    tagsToMatch: tags,
+                    orderRecordsBy: OrderRecordsBy.InternalRecordIdDescending));
+
+            var operation = new GetLatestRecordsMetadataOp<string, NamedResourceLocator>(
+                tagsToMatch: tags,
+                orderRecordsBy: OrderRecordsBy.InternalRecordIdDescending);
+
+            // Act
+            var actual = stream.GetStreamReadingWithIdProtocols<string, NamedResourceLocator>().Execute(operation);
+
+            // Assert
+            expected.AsTest().Must().NotBeEmptyEnumerable();
+            actual.AsTest().Must().BeSequenceEqualTo(expected);
+        }
+
+        [Fact]
+        public static void GetLatestRecordsMetadata_TId_TObject___Should_not_return_metadata_for_deprecated_ids___When_DeprecatedIdTypes_specified()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var id1 = "id-1";
+            var id2 = "id-2";
+            var id3 = "id-3";
+
+            stream.PutWithId(id1, A.Dummy<NamedResourceLocator>());
+            stream.PutWithId(id2, A.Dummy<NamedResourceLocator>());
+            stream.PutWithId(id1, new IdDeprecatedEvent<NamedResourceLocator>(DateTime.UtcNow));
+            stream.PutWithId(id3, A.Dummy<NamedResourceLocator>());
+            stream.PutWithId(id3, new IdDeprecatedEvent<NamedResourceLocator>(DateTime.UtcNow));
+            stream.PutWithId(id3, A.Dummy<NamedResourceLocator>());
+
+            var expected = new[]
+            {
+                GetMetadata(stream, id2, 2),
+                GetMetadata(stream, id3, 6),
+            };
+
+            var operation = new GetLatestRecordsMetadataOp<string, NamedResourceLocator>(
+                deprecatedIdTypes: new[] { typeof(IdDeprecatedEvent<NamedResourceLocator>).ToRepresentation() });
+
+            // Act
+            var actual = stream.GetStreamReadingWithIdProtocols<string, NamedResourceLocator>().Execute(operation);
+
+            // Assert
+            actual.AsTest().Must().BeSequenceEqualTo(expected);
+        }
+
+        [Fact]
+        public static void GetLatestRecordsMetadata_TId_TObject___Should_return_metadata_of_latest_records_that_survive_filtering___When_tags_and_DeprecatedIdTypes_specified()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var id1 = "id-1";
+            var id2 = "id-2";
+            var id3 = "id-3";
+            var id4 = "id-4";
+
+            var tags = new[] { A.Dummy<NamedValue<string>>() };
+
+            stream.PutWithId(id1, A.Dummy<NamedResourceLocator>(), tags: tags);
+            stream.PutWithId(id2, A.Dummy<NamedResourceLocator>());
+            stream.PutWithId(id3, A.Dummy<NamedResourceLocator>(), tags: tags);
+            stream.PutWithId(id4, A.Dummy<NamedResourceLocator>(), tags: tags);
+            stream.PutWithId(id1, A.Dummy<MyObject>());
+            stream.PutWithId(id4, new IdDeprecatedEvent<NamedResourceLocator>(DateTime.UtcNow));
+            stream.PutWithId(id2, new IdDeprecatedEvent<NamedResourceLocator>(DateTime.UtcNow), tags: tags);
+
+            // The latest NamedResourceLocator per id is selected, THEN filtered.
+            // id-1's latest NamedResourceLocator is tagged (the later MyObject is ignored), id-2's is not tagged, id-4 is deprecated.
+            var expected = new[]
+            {
+                GetMetadata(stream, id1, 1),
+                GetMetadata(stream, id3, 3),
+            };
+
+            var operation = new GetLatestRecordsMetadataOp<string, NamedResourceLocator>(
+                tagsToMatch: tags,
+                deprecatedIdTypes: new[] { typeof(IdDeprecatedEvent<NamedResourceLocator>).ToRepresentation() });
+
+            // Act
+            var actual = stream.GetStreamReadingWithIdProtocols<string, NamedResourceLocator>().Execute(operation);
+
+            // Assert
+            actual.AsTest().Must().BeSequenceEqualTo(expected);
+        }
+
+        [Fact]
+        public static void GetLatestRecordsMetadata_TId_TObject___Should_return_metadata_in_descending_order___When_OrderRecordsBy_is_InternalRecordIdDescending()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var id1 = "id-1";
+            var id2 = "id-2";
+            var id3 = "id-3";
+
+            stream.PutWithId(id1, A.Dummy<NamedResourceLocator>());
+            stream.PutWithId(id2, A.Dummy<NamedResourceLocator>());
+            stream.PutWithId(id3, A.Dummy<NamedResourceLocator>());
+            stream.PutWithId(id1, A.Dummy<NamedResourceLocator>());
+
+            var expected = new[]
+            {
+                GetMetadata(stream, id1, 4),
+                GetMetadata(stream, id3, 3),
+                GetMetadata(stream, id2, 2),
+            };
+
+            var operation = new GetLatestRecordsMetadataOp<string, NamedResourceLocator>(orderRecordsBy: OrderRecordsBy.InternalRecordIdDescending);
+
+            // Act
+            var actual = stream.GetStreamReadingWithIdProtocols<string, NamedResourceLocator>().Execute(operation);
+
+            // Assert
+            actual.AsTest().Must().BeSequenceEqualTo(expected);
+        }
+
+        [Fact]
+        public static void GetLatestRecordsMetadata_TId_TObject___Should_return_empty_collection___When_no_records_of_type_TObject_found_and_RecordNotFoundStrategy_is_ReturnDefault()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            stream.PutWithId("id-1", A.Dummy<NamedResourceLocator>());
+
+            // ReSharper disable once RedundantArgumentDefaultValue - specifically testing this value
+            var operation = new GetLatestRecordsMetadataOp<string, MyObject>(recordNotFoundStrategy: RecordNotFoundStrategy.ReturnDefault);
+
+            // Act
+            var actual = stream.GetStreamReadingWithIdProtocols<string, MyObject>().Execute(operation);
+
+            // Assert
+            actual.AsTest().Must().BeEmptyEnumerable();
+        }
+
+        [Fact]
+        public static void GetLatestRecordsMetadata_TId_TObject___Should_throw_InvalidOperationException___When_no_records_of_type_TObject_found_and_RecordNotFoundStrategy_is_Throw()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            stream.PutWithId("id-1", A.Dummy<NamedResourceLocator>());
+
+            var operation = new GetLatestRecordsMetadataOp<string, MyObject>(recordNotFoundStrategy: RecordNotFoundStrategy.Throw);
+
+            // Act
+            var actual = Record.Exception(() => stream.GetStreamReadingWithIdProtocols<string, MyObject>().Execute(operation));
+
+            // Assert
+            actual.AsTest().Must().BeOfType<InvalidOperationException>();
+        }
+
         private static StreamRecordMetadata<string> GetMetadata(
             MemoryStandardStream stream,
             string id,

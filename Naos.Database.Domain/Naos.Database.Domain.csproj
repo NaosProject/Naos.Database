@@ -229,6 +229,7 @@
     <Compile Include="Logic\Stream\Read\Lambda\GetAllObjects\GetAllObjectsByIdLambdaProtocol{TId,TObject}.cs" />
     <Compile Include="Logic\Stream\Read\Lambda\GetAllObjects\GetAllObjectsLambdaProtocol{TObject}.cs" />
     <Compile Include="Logic\Stream\Read\Lambda\GetLatestRecordsMetadata\GetLatestRecordsMetadataLambdaProtocol{TId}.cs" />
+    <Compile Include="Logic\Stream\Read\Lambda\GetLatestRecordsMetadata\GetLatestRecordsMetadataLambdaProtocol{TId,TObject}.cs" />
     <Compile Include="Logic\Stream\Read\Lambda\GetAllRecords\GetAllRecordsByIdLambdaProtocol{TId}.cs" />
     <Compile Include="Logic\Stream\Read\Lambda\GetAllRecords\GetAllRecordsLambdaProtocol{TObject}.cs" />
     <Compile Include="Logic\Stream\Read\Lambda\GetAllRecordsMetadata\GetAllRecordsMetadataByIdLambdaProtocol{TId}.cs" />
@@ -244,6 +245,7 @@
     <Compile Include="Logic\Stream\Read\Lambda\GetLatestRecordMetadata\GetLatestRecordMetadataByIdLambdaProtocol{TId}.cs" />
     <Compile Include="Logic\Stream\Read\Lambda\GetLatestStringSerializedObject\GetLatestStringSerializedObjectByIdLambdaProtocol{TId}.cs" />
     <Compile Include="Logic\Stream\Read\StreamExtensions\GetLatestRecordsMetadata\ReadOnlyStreamExtensions.GetLatestRecordsMetadataOp{TId}.cs" />
+    <Compile Include="Logic\Stream\Read\StreamExtensions\GetLatestRecordsMetadata\ReadOnlyStreamExtensions.GetLatestRecordsMetadataOp{TId,TObject}.cs" />
     <Compile Include="Logic\Stream\Read\StreamExtensions\GetAllRecordsMetadata\ReadOnlyStreamExtensions.GetAllRecordsMetadataOp{TId}.cs" />
     <Compile Include="Logic\Stream\Read\StreamExtensions\GetAllRecordsMetadata\ReadOnlyStreamExtensions.GetAllRecordsMetadataOp.cs" />
     <Compile Include="Logic\Stream\Read\StreamExtensions\GetAllRecords\ReadOnlyStreamExtensions.GetAllRecordsOp{TObject}.cs" />
@@ -587,7 +589,11 @@
     <Compile Include="Operations\Classes\Stream\External\Read\GetLatestObject\GetLatestObjectOp{TObject}.designer.cs">
       <DependentUpon>GetLatestObjectOp{TObject}.cs</DependentUpon>
     </Compile>
+    <Compile Include="Operations\Classes\Stream\External\Read\GetLatestRecordsMetadata\GetLatestRecordsMetadataOp{TId,TObject}.designer.cs">
+      <DependentUpon>GetLatestRecordsMetadataOp{TId,TObject}.cs</DependentUpon>
+    </Compile>
     <Compile Include="Operations\Classes\Stream\External\Read\GetLatestRecordsMetadata\GetLatestRecordsMetadataOp{TId}.cs" />
+    <Compile Include="Operations\Classes\Stream\External\Read\GetLatestRecordsMetadata\GetLatestRecordsMetadataOp{TId,TObject}.cs" />
     <Compile Include="Operations\Classes\Stream\External\Read\GetLatestRecordMetadata\GetLatestRecordMetadataByIdOp{TId}.designer.cs">
       <DependentUpon>GetLatestRecordMetadataByIdOp{TId}.cs</DependentUpon>
     </Compile>

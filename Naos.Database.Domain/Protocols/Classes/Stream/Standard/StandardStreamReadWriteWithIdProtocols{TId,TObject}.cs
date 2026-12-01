@@ -376,5 +376,34 @@ namespace Naos.Database.Domain
 
             return result;
         }
+
+        /// <inheritdoc />
+        public IReadOnlyList<StreamRecordMetadata<TId>> Execute(
+            GetLatestRecordsMetadataOp<TId, TObject> operation)
+        {
+            operation.MustForArg(nameof(operation)).NotBeNull();
+
+            var delegatedOperation = new GetLatestRecordsMetadataOp<TId>(
+                typeof(TObject).ToRepresentation(),
+                operation.VersionMatchStrategy,
+                operation.TagsToMatch,
+                operation.TagMatchStrategy,
+                operation.RecordNotFoundStrategy,
+                operation.OrderRecordsBy,
+                operation.DeprecatedIdTypes);
+
+            var result = this.stream.GetStreamReadingWithIdProtocols<TId>().Execute(delegatedOperation);
+
+            return result;
+        }
+
+        /// <inheritdoc />
+        public async Task<IReadOnlyList<StreamRecordMetadata<TId>>> ExecuteAsync(
+            GetLatestRecordsMetadataOp<TId, TObject> operation)
+        {
+            var result = await Task.FromResult(this.Execute(operation));
+
+            return result;
+        }
     }
 }

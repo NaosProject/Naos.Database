@@ -21,6 +21,7 @@ namespace Naos.Database.Domain
         IGetDistinctIds<TId>,
         IGetLatestRecordById<TId>,
         IGetLatestRecordMetadataById<TId>,
+        IGetLatestRecordsMetadata<TId>,
         IGetLatestStringSerializedObjectById<TId>
     {
     }
@@ -85,6 +86,15 @@ namespace Naos.Database.Domain
     /// <typeparam name="TId">The type of the identifier of the object.</typeparam>
     public interface IGetLatestRecordMetadataById<TId> :
         ISyncAndAsyncReturningProtocol<GetLatestRecordMetadataByIdOp<TId>, StreamRecordMetadata<TId>>
+    {
+    }
+
+    /// <summary>
+    /// Convenience interface for protocol that executes a <see cref="GetLatestRecordsMetadataOp{TId}" />.
+    /// </summary>
+    /// <typeparam name="TId">The type of the identifier of the object.</typeparam>
+    public interface IGetLatestRecordsMetadata<TId> :
+        ISyncAndAsyncReturningProtocol<GetLatestRecordsMetadataOp<TId>, IReadOnlyList<StreamRecordMetadata<TId>>>
     {
     }
 

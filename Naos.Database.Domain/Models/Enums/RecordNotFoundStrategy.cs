@@ -17,7 +17,8 @@ namespace Naos.Database.Domain
         Unknown,
 
         /// <summary>
-        /// Returns default of queried type.
+        /// Returns default of queried type unless that type is a collection.
+        /// Collections are returned as empty (they are not null).
         /// </summary>
         ReturnDefault,
 

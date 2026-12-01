@@ -393,6 +393,16 @@ namespace Naos.Database.Domain.Test
                                  A.Dummy<IReadOnlyCollection<TypeRepresentation>>()));
 
             AutoFixtureBackedDummyFactory.AddDummyCreator(
+                () => new GetLatestRecordsMetadataOp<Version>(
+                                 A.Dummy<TypeRepresentation>(),
+                                 A.Dummy<VersionMatchStrategy>(),
+                                 A.Dummy<IReadOnlyCollection<NamedValue<string>>>(),
+                                 A.Dummy<TagMatchStrategy>(),
+                                 A.Dummy<RecordNotFoundStrategy>(),
+                                 A.Dummy<OrderRecordsBy>(),
+                                 A.Dummy<IReadOnlyCollection<TypeRepresentation>>()));
+
+            AutoFixtureBackedDummyFactory.AddDummyCreator(
                 () => new GetLatestStringSerializedObjectByIdOp<Version>(
                                  A.Dummy<Version>(),
                                  A.Dummy<TypeRepresentation>(),

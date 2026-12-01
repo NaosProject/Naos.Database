@@ -164,5 +164,24 @@ namespace Naos.Database.Domain
             var result = await Task.FromResult(syncResult);
             return result;
         }
+
+        /// <inheritdoc />
+        public IReadOnlyList<StreamRecordMetadata<TId>> Execute(
+            GetLatestRecordsMetadataOp<TId> operation)
+        {
+            // ReSharper disable once CollectionNeverUpdated.Local
+            var result = new List<StreamRecordMetadata<TId>>();
+
+            return result;
+        }
+
+        /// <inheritdoc />
+        public async Task<IReadOnlyList<StreamRecordMetadata<TId>>> ExecuteAsync(
+            GetLatestRecordsMetadataOp<TId> operation)
+        {
+            var syncResult = this.Execute(operation);
+            var result = await Task.FromResult(syncResult);
+            return result;
+        }
     }
 }

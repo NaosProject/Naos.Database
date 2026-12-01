@@ -12,7 +12,7 @@ namespace Naos.Database.Domain
     using OBeautifulCode.Type;
 
     /// <summary>
-    /// Gets all record metadata with provided identifier.
+    /// Gets all record metadata.
     /// </summary>
     /// <remarks>
     /// Returns an empty set if there are no objects meeting the specified filter criteria,

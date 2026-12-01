@@ -21,6 +21,4 @@ Objects can be tagged when put into a Stream to facilitate querying.  Tags are s
 
 Adding External Operations
 --------------------------
-- Add the operation to the appropropriate Protocol Interface (e.g. `IStreamReadProtocols`)
-- If the operation is a Read or Write operation, then add the appropriate extension methods to `ReadOnlyStreamExtensions` or `WriteOnlyStreamExtensions`
-- Add a standardizing method in `RecordStandardizeExtensions`
+See "NEW OPS README.txt"

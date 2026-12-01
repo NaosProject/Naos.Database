@@ -58,7 +58,7 @@ namespace Naos.Database.Domain
         /// <param name="orderRecordsBy">OPTIONAL value that specifies how to order the resulting records.  DEFAULT is ascending by internal record identifier.  When the query spans multiple resource locators, only <see cref="OrderRecordsBy.Random"/> is supported because internal record identifiers are not comparable across locators.</param>
         /// <param name="deprecatedIdTypes">OPTIONAL object types used in a record that indicates an identifier deprecation.  DEFAULT is no deprecated types specified.  Please see notes in the constructor of <see cref="RecordFilter"/> for <see cref="RecordFilter.DeprecatedIdTypes"/> for how deprecation works.</param>
         /// <returns>The matching stream record(s) metadata.</returns>
-        public static async Task<IReadOnlyList<StreamRecordMetadata<TId>>> GetLatestRecordsMetadataOpAsync<TId>(
+        public static async Task<IReadOnlyList<StreamRecordMetadata<TId>>> GetLatestRecordsMetadataAsync<TId>(
             this IReadOnlyStream stream,
             TypeRepresentation objectType = null,
             VersionMatchStrategy versionMatchStrategy = VersionMatchStrategy.Any,
@@ -119,7 +119,7 @@ namespace Naos.Database.Domain
         /// <param name="orderRecordsBy">OPTIONAL value that specifies how to order the resulting records.  DEFAULT is ascending by internal record identifier.  When the query spans multiple resource locators, only <see cref="OrderRecordsBy.Random"/> is supported because internal record identifiers are not comparable across locators.</param>
         /// <param name="deprecatedIdTypes">OPTIONAL object types used in a record that indicates an identifier deprecation.  DEFAULT is no deprecated types specified.  Please see notes in the constructor of <see cref="RecordFilter"/> for <see cref="RecordFilter.DeprecatedIdTypes"/> for how deprecation works.</param>
         /// <returns>The matching stream record(s) metadata.</returns>
-        public static async Task<IReadOnlyList<StreamRecordMetadata<TId>>> GetLatestRecordsMetadataOpAsync<TId>(
+        public static async Task<IReadOnlyList<StreamRecordMetadata<TId>>> GetLatestRecordsMetadataAsync<TId>(
             this IStreamReadWithIdProtocols<TId> protocol,
             TypeRepresentation objectType = null,
             VersionMatchStrategy versionMatchStrategy = VersionMatchStrategy.Any,
@@ -179,7 +179,7 @@ namespace Naos.Database.Domain
         /// <param name="orderRecordsBy">OPTIONAL value that specifies how to order the resulting records.  DEFAULT is ascending by internal record identifier.  When the query spans multiple resource locators, only <see cref="OrderRecordsBy.Random"/> is supported because internal record identifiers are not comparable across locators.</param>
         /// <param name="deprecatedIdTypes">OPTIONAL object types used in a record that indicates an identifier deprecation.  DEFAULT is no deprecated types specified.  Please see notes in the constructor of <see cref="RecordFilter"/> for <see cref="RecordFilter.DeprecatedIdTypes"/> for how deprecation works.</param>
         /// <returns>The matching stream record(s) metadata.</returns>
-        public static async Task<IReadOnlyList<StreamRecordMetadata<TId>>> GetLatestRecordsMetadataOpAsync<TId>(
+        public static async Task<IReadOnlyList<StreamRecordMetadata<TId>>> GetLatestRecordsMetadataAsync<TId>(
             this ISyncAndAsyncReturningProtocol<GetLatestRecordsMetadataOp<TId>, IReadOnlyList<StreamRecordMetadata<TId>>> protocol,
             TypeRepresentation objectType = null,
             VersionMatchStrategy versionMatchStrategy = VersionMatchStrategy.Any,
@@ -239,7 +239,7 @@ namespace Naos.Database.Domain
         /// <param name="orderRecordsBy">OPTIONAL value that specifies how to order the resulting records.  DEFAULT is ascending by internal record identifier.  When the query spans multiple resource locators, only <see cref="OrderRecordsBy.Random"/> is supported because internal record identifiers are not comparable across locators.</param>
         /// <param name="deprecatedIdTypes">OPTIONAL object types used in a record that indicates an identifier deprecation.  DEFAULT is no deprecated types specified.  Please see notes in the constructor of <see cref="RecordFilter"/> for <see cref="RecordFilter.DeprecatedIdTypes"/> for how deprecation works.</param>
         /// <returns>The matching stream record(s) metadata.</returns>
-        public static async Task<IReadOnlyList<StreamRecordMetadata<TId>>> GetLatestRecordsMetadataOpAsync<TId>(
+        public static async Task<IReadOnlyList<StreamRecordMetadata<TId>>> GetLatestRecordsMetadataAsync<TId>(
             this IGetLatestRecordsMetadata<TId> protocol,
             TypeRepresentation objectType = null,
             VersionMatchStrategy versionMatchStrategy = VersionMatchStrategy.Any,

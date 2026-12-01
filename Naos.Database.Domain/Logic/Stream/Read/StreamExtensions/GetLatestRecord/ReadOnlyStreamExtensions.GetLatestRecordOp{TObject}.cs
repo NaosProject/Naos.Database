@@ -55,7 +55,7 @@ namespace Naos.Database.Domain
         /// <param name="recordNotFoundStrategy">OPTIONAL strategy to use when no record(s) are found.  DEFAULT is to return the default of object type.</param>
         /// <param name="deprecatedIdTypes">OPTIONAL object types used in a record that indicates an identifier deprecation.  DEFAULT is no deprecated types specified.  Please see notes in the constructor of <see cref="RecordFilter"/> for <see cref="RecordFilter.DeprecatedIdTypes"/> for how deprecation works.</param>
         /// <returns>The record.</returns>
-        public static async Task<StreamRecord<TObject>> GetLatestRecordByIdAsync<TObject>(
+        public static async Task<StreamRecord<TObject>> GetLatestRecordAsync<TObject>(
             this IReadOnlyStream stream,
             TypeRepresentation identifierType = null,
             VersionMatchStrategy versionMatchStrategy = VersionMatchStrategy.Any,
@@ -112,7 +112,7 @@ namespace Naos.Database.Domain
         /// <param name="recordNotFoundStrategy">OPTIONAL strategy to use when no record(s) are found.  DEFAULT is to return the default of object type.</param>
         /// <param name="deprecatedIdTypes">OPTIONAL object types used in a record that indicates an identifier deprecation.  DEFAULT is no deprecated types specified.  Please see notes in the constructor of <see cref="RecordFilter"/> for <see cref="RecordFilter.DeprecatedIdTypes"/> for how deprecation works.</param>
         /// <returns>The record.</returns>
-        public static async Task<StreamRecord<TObject>> GetLatestRecordByIdAsync<TObject>(
+        public static async Task<StreamRecord<TObject>> GetLatestRecordAsync<TObject>(
             this IStreamReadProtocols<TObject> protocol,
             TypeRepresentation identifierType = null,
             VersionMatchStrategy versionMatchStrategy = VersionMatchStrategy.Any,
@@ -168,7 +168,7 @@ namespace Naos.Database.Domain
         /// <param name="recordNotFoundStrategy">OPTIONAL strategy to use when no record(s) are found.  DEFAULT is to return the default of object type.</param>
         /// <param name="deprecatedIdTypes">OPTIONAL object types used in a record that indicates an identifier deprecation.  DEFAULT is no deprecated types specified.  Please see notes in the constructor of <see cref="RecordFilter"/> for <see cref="RecordFilter.DeprecatedIdTypes"/> for how deprecation works.</param>
         /// <returns>The record.</returns>
-        public static async Task<StreamRecord<TObject>> GetLatestRecordByIdAsync<TObject>(
+        public static async Task<StreamRecord<TObject>> GetLatestRecordAsync<TObject>(
             this ISyncAndAsyncReturningProtocol<GetLatestRecordOp<TObject>, StreamRecord<TObject>> protocol,
             TypeRepresentation identifierType = null,
             VersionMatchStrategy versionMatchStrategy = VersionMatchStrategy.Any,
@@ -224,7 +224,7 @@ namespace Naos.Database.Domain
         /// <param name="recordNotFoundStrategy">OPTIONAL strategy to use when no record(s) are found.  DEFAULT is to return the default of object type.</param>
         /// <param name="deprecatedIdTypes">OPTIONAL object types used in a record that indicates an identifier deprecation.  DEFAULT is no deprecated types specified.  Please see notes in the constructor of <see cref="RecordFilter"/> for <see cref="RecordFilter.DeprecatedIdTypes"/> for how deprecation works.</param>
         /// <returns>The record.</returns>
-        public static async Task<StreamRecord<TObject>> GetLatestRecordByIdAsync<TObject>(
+        public static async Task<StreamRecord<TObject>> GetLatestRecordAsync<TObject>(
             this IGetLatestRecord<TObject> protocol,
             TypeRepresentation identifierType = null,
             VersionMatchStrategy versionMatchStrategy = VersionMatchStrategy.Any,

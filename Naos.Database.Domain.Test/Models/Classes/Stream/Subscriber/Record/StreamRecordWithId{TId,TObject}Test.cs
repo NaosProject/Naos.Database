@@ -29,6 +29,28 @@ namespace Naos.Database.Domain.Test
         [SuppressMessage("Microsoft.Performance", "CA1810:InitializeReferenceTypeStaticFieldsInline", Justification = ObcSuppressBecause.CA1810_InitializeReferenceTypeStaticFieldsInline_FieldsDeclaredInCodeGeneratedPartialTestClass)]
         static StreamRecordWithIdTIdTObjectTest()
         {
+            // Payload is allowed to be null (e.g. when a null object was put into the stream),
+            // so the code-generated scenario that expects an ArgumentNullException for a null payload is removed.
+            ConstructorArgumentValidationTestScenarios
+                .RemoveAllScenarios()
+                .AddScenario(() =>
+                    new ConstructorArgumentValidationTestScenario<StreamRecordWithId<Version, Version>>
+                    {
+                        Name = "constructor should throw ArgumentNullException when parameter 'metadata' is null scenario",
+                        ConstructionFunc = () =>
+                        {
+                            var referenceObject = A.Dummy<StreamRecordWithId<Version, Version>>();
+
+                            var result = new StreamRecordWithId<Version, Version>(
+                                                 referenceObject.InternalRecordId,
+                                                 null,
+                                                 referenceObject.Payload);
+
+                            return result;
+                        },
+                        ExpectedExceptionType = typeof(ArgumentNullException),
+                        ExpectedExceptionMessageContains = new[] { "metadata", },
+                    });
         }
     }
 }

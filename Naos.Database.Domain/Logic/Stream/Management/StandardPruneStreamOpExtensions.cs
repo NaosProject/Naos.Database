@@ -16,6 +16,9 @@ namespace Naos.Database.Domain
     {
         /// <summary>
         /// Determines whether the specified record should be pruned when executing the specified prune operation.
+        /// A record is pruned when it is older than the threshold(s) specified on the operation
+        /// (i.e. its internal record identifier and/or timestamp is strictly less than the threshold).
+        /// A record at the threshold is retained.
         /// </summary>
         /// <param name="pruneStreamOp">The prune operation.</param>
         /// <param name="internalRecordId">The internal record identifier of the record to consider for pruning.</param>
@@ -35,12 +38,12 @@ namespace Naos.Database.Domain
             // ReSharper disable once ConditionIsAlwaysTrueOrFalse
             if (((result == null) || (result == true)) && (pruneStreamOp.InternalRecordId != null))
             {
-                result = internalRecordId <= pruneStreamOp.InternalRecordId;
+                result = internalRecordId < pruneStreamOp.InternalRecordId;
             }
 
             if (((result == null) || (result == true)) && (pruneStreamOp.RecordTimestampUtc != null))
             {
-                result = recordTimestampUtc <= pruneStreamOp.RecordTimestampUtc;
+                result = recordTimestampUtc < pruneStreamOp.RecordTimestampUtc;
             }
 
             return result ?? false;

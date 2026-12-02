@@ -52,12 +52,16 @@ namespace Naos.Database.Domain
         ThrowIfFoundByIdAndTypeAndContent,
 
         /// <summary>
-        /// Prune if found by identifier
+        /// Put the record and then, if records with the same identifier are found, prune the oldest of them
+        /// so that the specified record retention count is the total number of records retained (including the record being put).
+        /// A record retention count of 0 behaves like 1 (only the record being put is retained).
         /// </summary>
         PruneIfFoundById,
 
         /// <summary>
-        /// Prune if found by identifier and type
+        /// Put the record and then, if records with the same identifier and type are found, prune the oldest of them
+        /// so that the specified record retention count is the total number of records retained (including the record being put).
+        /// A record retention count of 0 behaves like 1 (only the record being put is retained).
         /// </summary>
         PruneIfFoundByIdAndType,
     }

@@ -20,14 +20,13 @@ namespace Naos.Database.Domain
         /// </summary>
         /// <param name="internalRecordId">The identifier.</param>
         /// <param name="metadata">The metadata.</param>
-        /// <param name="payload">The payload.</param>
+        /// <param name="payload">The payload.  May be null (e.g. when a null object was put into the stream).</param>
         public StreamRecord(
             long internalRecordId,
             StreamRecordMetadata metadata,
             TObject payload)
         {
             metadata.MustForArg(nameof(metadata)).NotBeNull();
-            payload.MustForArg(nameof(payload)).NotBeNull();
 
             this.InternalRecordId = internalRecordId;
             this.Metadata = metadata;

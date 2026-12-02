@@ -750,6 +750,7 @@
     <Compile Include="Properties\ProjectInfo.cs" />
     <Compile Include="Protocols\Classes\Stream\MemoryStandard\MemoryStandardStreamTest.cs" />
     <Compile Include="Protocols\Classes\Stream\MemoryStandard\MemoryStandardStreamTest.MultipleLocators.cs" />
+    <Compile Include="Protocols\Classes\Stream\MemoryStandard\MemoryStandardStreamTest.Prune.cs" />
     <Compile Include="Protocols\Classes\Stream\MemoryStandard\LegacyMemoryStandardStreamTest.cs" />
     <Compile Include="Models\Classes\ResourceLocation\NamedResourceLocatorTest.cs" />
     <Compile Include="Models\Classes\ResourceLocation\NullResourceLocatorTest.cs" />
@@ -824,10 +825,6 @@
     <Compile Include="Models\Classes\Stream\Common\RecordLocatorTest.cs" />
     <Compile Include="Models\Classes\Stream\Common\RecordLocatorTest.designer.cs">
       <DependentUpon>RecordLocatorTest.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Operations\Classes\Stream\External\Management\PruneAfterInternalRecordDateOpTest.cs" />
-    <Compile Include="Operations\Classes\Stream\External\Management\PruneAfterInternalRecordDateOpTest.designer.cs">
-      <DependentUpon>PruneAfterInternalRecordDateOpTest.cs</DependentUpon>
     </Compile>
     <Compile Include="Operations\Classes\Stream\External\Handling\StateChange\ResetCompletedHandleRecordOpTest.cs" />
     <Compile Include="Operations\Classes\Stream\External\Handling\StateChange\ResetCompletedHandleRecordOpTest.designer.cs">

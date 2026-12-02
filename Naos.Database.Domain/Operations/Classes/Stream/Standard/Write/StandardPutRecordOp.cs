@@ -28,7 +28,7 @@ namespace Naos.Database.Domain
         /// <param name="metadata">The metadata.</param>
         /// <param name="payload">The payload.</param>
         /// <param name="existingRecordStrategy">OPTIONAL strategy to use when an existing record is encountered while writing.  DEFAULT is to put a new record regardless of any existing records.</param>
-        /// <param name="recordRetentionCount">OPTIONAL number of existing records to retain if <paramref name="existingRecordStrategy"/> is set to prune.  DEFAULT is n/a.</param>
+        /// <param name="recordRetentionCount">OPTIONAL total number of records to retain (including the record being put) if <paramref name="existingRecordStrategy"/> is set to prune; the oldest matching records are pruned.  A value of 0 behaves like 1 (only the record being put is retained).  DEFAULT is n/a.</param>
         /// <param name="versionMatchStrategy">OPTIONAL strategy to use to filter on the version of the queried types that are applicable to this operation (e.g. object type, object's identifier type) when looking for existing records.  DEFAULT is no filter (any version is acceptable).</param>
         /// <param name="internalRecordId">OPTIONAL internal record identifier to use.  DEFAULT is to let the stream assign the identifier.</param>
         /// <param name="specifiedResourceLocator">OPTIONAL locator to use. DEFAULT will assume single locator on stream or throw.</param>
@@ -81,7 +81,7 @@ namespace Naos.Database.Domain
         public ExistingRecordStrategy ExistingRecordStrategy { get; private set; }
 
         /// <summary>
-        /// Gets the number of existing records to retain if <see cref="ExistingRecordStrategy"/> is set to prune.
+        /// Gets the total number of records to retain (including the record being put) if <see cref="ExistingRecordStrategy"/> is set to prune; the oldest matching records are pruned.  A value of 0 behaves like 1 (only the record being put is retained).
         /// </summary>
         public int? RecordRetentionCount { get; private set; }
 

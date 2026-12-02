@@ -589,11 +589,6 @@ namespace Naos.Database.Domain.Test
                                  A.Dummy<int>()));
 
             AutoFixtureBackedDummyFactory.AddDummyCreator(
-                () => new PruneAfterInternalRecordDateOp(
-                                 A.Dummy<UtcDateTime>(),
-                                 A.Dummy<string>()));
-
-            AutoFixtureBackedDummyFactory.AddDummyCreator(
                 () => new PruneBeforeInternalRecordDateOp(
                                  A.Dummy<UtcDateTime>(),
                                  A.Dummy<string>()));

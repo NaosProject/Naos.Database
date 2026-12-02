@@ -7,6 +7,7 @@
 namespace Naos.Database.Domain
 {
     using System;
+    using System.Collections.Generic;
     using System.Diagnostics.CodeAnalysis;
     using System.Linq;
     using Naos.CodeAnalysis.Recipes;
@@ -108,25 +109,20 @@ namespace Naos.Database.Domain
 
                 if (this.locatorToRecordPartitionMap.TryGetValue(locator, out var partition))
                 {
-                    var recordsToKeep = partition
-                        .Where(_ => !operation.ShouldPrune(_.InternalRecordId, _.Metadata.TimestampUtc))
-                        .ToList();
+                    var prunedInternalRecordIds = new HashSet<long>(
+                        partition
+                            .Where(_ => operation.ShouldPrune(_.InternalRecordId, _.Metadata.TimestampUtc))
+                            .Select(_ => _.InternalRecordId));
 
-                    partition.Clear();
-                    partition.AddRange(recordsToKeep);
+                    partition.RemoveAll(_ => prunedInternalRecordIds.Contains(_.InternalRecordId));
 
+                    // Pruned records take their handling entries with them.  Handling entries are pruned based on
+                    // whether their record was pruned (not on the handling entry's own timestamp).
                     if (this.locatorToHandlingEntriesByConcernMap.TryGetValue(locator, out var handlingEntriesByConcernMap))
                     {
-                        foreach (var concern in handlingEntriesByConcernMap.Keys)
+                        foreach (var handlingEntries in handlingEntriesByConcernMap.Values)
                         {
-                            var handlingEntries = handlingEntriesByConcernMap[concern];
-
-                            var handlingEntriesToKeep = handlingEntries
-                                .Where(_ => !operation.ShouldPrune(_.InternalRecordId, _.TimestampUtc))
-                                .ToList();
-
-                            handlingEntries.Clear();
-                            handlingEntries.AddRange(handlingEntriesToKeep);
+                            handlingEntries.RemoveAll(_ => prunedInternalRecordIds.Contains(_.InternalRecordId));
                         }
                     }
                 }

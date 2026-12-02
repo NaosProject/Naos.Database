@@ -230,6 +230,31 @@ namespace Naos.Database.Domain.Test.MemoryStream
             actual.AsTest().Must().BeOfType<InvalidOperationException>();
         }
 
+        [Fact]
+        public static void StandardGetDistinctStringSerializedIds___Should_return_distinct_ids_from_all_locators___When_stream_has_multiple_locators()
+        {
+            // Arrange
+            var stream = BuildCreatedStreamWithTwoLocators();
+
+            stream.PutWithId(Locator1Id("a"), A.Dummy<NamedResourceLocator>());
+            stream.PutWithId(Locator1Id("a"), A.Dummy<NamedResourceLocator>());
+            stream.PutWithId(Locator2Id("a"), A.Dummy<NamedResourceLocator>());
+            stream.PutWithId(Locator2Id("b"), A.Dummy<NamedResourceLocator>());
+
+            var expected = new[] { Locator1Id("a"), Locator2Id("a"), Locator2Id("b") }
+                .Select(_ => stream.IdSerializer.SerializeToString(_))
+                .ToList();
+
+            // Act
+            var actual = stream
+                .Execute(new StandardGetDistinctStringSerializedIdsOp(new RecordFilter()))
+                .Select(_ => _.StringSerializedId)
+                .ToList();
+
+            // Assert
+            actual.AsTest().Must().BeUnorderedEqualTo(expected);
+        }
+
         private static string Locator1Id(
             string suffix)
         {

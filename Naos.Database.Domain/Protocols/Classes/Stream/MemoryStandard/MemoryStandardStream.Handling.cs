@@ -13,7 +13,6 @@ namespace Naos.Database.Domain
     using System.Threading;
     using Naos.CodeAnalysis.Recipes;
     using OBeautifulCode.Assertion.Recipes;
-    using OBeautifulCode.Serialization;
     using OBeautifulCode.Type;
     using OBeautifulCode.Type.Recipes;
     using static System.FormattableString;
@@ -74,14 +73,9 @@ namespace Naos.Database.Domain
             {
                 this.ThrowIfStreamNotCreated();
 
-                Dictionary<long, HandlingStatus> ApplyHandlingFilter(
+                Dictionary<long, HandlingStatus> ApplyHandlingStatusFilter(
                     Dictionary<long, HandlingStatus> handlingStatuses)
                 {
-                    if (operation.HandlingFilter.Tags != null)
-                    {
-                        throw new NotImplementedException(Invariant($"Filtering using {nameof(HandlingFilter)}.{nameof(HandlingFilter.Tags)} is not implemented."));
-                    }
-
                     var applyFilterResult = ((operation.HandlingFilter.CurrentHandlingStatuses == null) ||
                                              (!operation.HandlingFilter.CurrentHandlingStatuses.Any()))
                         ? handlingStatuses
@@ -99,7 +93,7 @@ namespace Naos.Database.Domain
                 var streamHandlingDisabledEntries = this.GetStreamRecordHandlingEntriesForConcern(memoryDatabaseLocator, Concerns.StreamHandlingDisabledConcern);
                 if (streamHandlingDisabledEntries.OrderByDescending(_ => _.InternalHandlingEntryId).FirstOrDefault()?.Status == HandlingStatus.DisabledForStream)
                 {
-                    return ApplyHandlingFilter(
+                    return ApplyHandlingStatusFilter(
                         new Dictionary<long, HandlingStatus>
                         {
                             { Concerns.GlobalBlockingRecordId, HandlingStatus.DisabledForStream },
@@ -122,6 +116,23 @@ namespace Naos.Database.Domain
                     records,
                     new RecordsToFilterCriteria());
 
+                // Only consider records having at least one handling entry (for any concern) whose tags match the handling filter tags.
+                // An empty collection of tags is treated as null (no filtering on handling tags).
+                var handlingTagsToMatch = operation.HandlingFilter.Tags;
+                if ((handlingTagsToMatch != null) && handlingTagsToMatch.Any())
+                {
+                    var internalRecordIdsWithMatchingHandlingTags = new HashSet<long>(
+                        (this.locatorToHandlingEntriesByConcernMap.TryGetValue(memoryDatabaseLocator, out var handlingEntriesByConcernMap)
+                            ? handlingEntriesByConcernMap.Values.SelectMany(_ => _)
+                            : Enumerable.Empty<StreamRecordHandlingEntry>())
+                        .Where(_ => _.Tags.FuzzyMatchTags(handlingTagsToMatch, operation.HandlingFilter.TagMatchStrategy))
+                        .Select(_ => _.InternalRecordId));
+
+                    filteredRecords = filteredRecords
+                        .Where(_ => internalRecordIdsWithMatchingHandlingTags.Contains(_.InternalRecordId))
+                        .ToList();
+                }
+
                 // Get latest status for each record to consider.
                 var unfilteredResult = filteredRecords
                     .Select(_ => _.InternalRecordId)
@@ -140,7 +151,7 @@ namespace Naos.Database.Domain
                 // Note that the filter is specifically applied AFTER and not in conjunction with
                 // the above filter.  We are not looking for the most recent entry that passes the status filter
                 // we are determining whether the last entry passes the status filter.
-                var result = ApplyHandlingFilter(unfilteredResult);
+                var result = ApplyHandlingStatusFilter(unfilteredResult);
 
                 return result;
             }
@@ -243,10 +254,10 @@ namespace Naos.Database.Domain
                     if (recordToHandle != null)
                     {
                         var handlingTags = operation.InheritRecordTags
-                            ? (operation.RecordFilter.Tags ?? new List<NamedValue<string>>())
+                            ? (operation.Tags ?? new List<NamedValue<string>>())
                                 .Union(recordToHandle.Metadata.Tags ?? new List<NamedValue<string>>())
                                 .ToList()
-                            : operation.RecordFilter.Tags;
+                            : operation.Tags;
 
                         var runningTimestamp = DateTime.UtcNow;
 

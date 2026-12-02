@@ -86,6 +86,11 @@ namespace Naos.Database.Domain
 
                 var recordIdsToPrune = new List<long>();
 
+                // RecordRetentionCount is the total number of records to retain, including the record being put,
+                // so the number of existing records to retain is one less.  A RecordRetentionCount of 0 behaves like 1.
+                // The constructor ensures RecordRetentionCount is not null when pruning.
+                var existingRecordsToRetain = (operation.RecordRetentionCount == null) ? 0 : Math.Max((int)operation.RecordRetentionCount, 1) - 1;
+
                 switch (operation.ExistingRecordStrategy)
                 {
                     case ExistingRecordStrategy.None:
@@ -138,24 +143,22 @@ namespace Naos.Database.Domain
 
                         break;
                     case ExistingRecordStrategy.PruneIfFoundById:
-                        // ReSharper disable once PossibleInvalidOperationException - constructor ensures RecordRetentionCount can't be null when ExistingRecordStrategy is PruneIfFoundById
-                        if (matchesId.Count > (int)operation.RecordRetentionCount)
+                        if (matchesId.Count > existingRecordsToRetain)
                         {
                             existingRecordIds.AddRange(matchesId.Select(_ => _.InternalRecordId).ToList());
 
-                            var recordsToDeleteById = matchesId.OrderByDescending(_ => _.InternalRecordId).Skip((int)operation.RecordRetentionCount).ToList();
+                            var recordsToDeleteById = matchesId.OrderByDescending(_ => _.InternalRecordId).Skip(existingRecordsToRetain).ToList();
 
                             recordIdsToPrune.AddRange(recordsToDeleteById.Select(_ => _.InternalRecordId));
                         }
 
                         break;
                     case ExistingRecordStrategy.PruneIfFoundByIdAndType:
-                        // ReSharper disable once PossibleInvalidOperationException - constructor ensures RecordRetentionCount can't be null when ExistingRecordStrategy is PruneIfFoundByIdAndType
-                        if (matchesIdAndObject.Count > (int)operation.RecordRetentionCount)
+                        if (matchesIdAndObject.Count > existingRecordsToRetain)
                         {
                             existingRecordIds.AddRange(matchesIdAndObject.Select(_ => _.InternalRecordId).ToList());
 
-                            var recordsToDeleteById = matchesIdAndObject.OrderByDescending(_ => _.InternalRecordId).Skip((int)operation.RecordRetentionCount).ToList();
+                            var recordsToDeleteById = matchesIdAndObject.OrderByDescending(_ => _.InternalRecordId).Skip(existingRecordsToRetain).ToList();
 
                             recordIdsToPrune.AddRange(recordsToDeleteById.Select(_ => _.InternalRecordId));
                         }
@@ -193,6 +196,15 @@ namespace Naos.Database.Domain
                 recordPartition.Add(itemToAdd);
 
                 recordPartition.RemoveAll(_ => recordIdsToPrune.Contains(_.InternalRecordId));
+
+                // Pruned records take their handling entries with them.
+                if (recordIdsToPrune.Any() && this.locatorToHandlingEntriesByConcernMap.TryGetValue(memoryDatabaseLocator, out var handlingEntriesByConcernMap))
+                {
+                    foreach (var handlingEntries in handlingEntriesByConcernMap.Values)
+                    {
+                        handlingEntries.RemoveAll(_ => recordIdsToPrune.Contains(_.InternalRecordId));
+                    }
+                }
 
                 var result = new PutRecordResult(id, existingRecordIds, recordIdsToPrune);
 

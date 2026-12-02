@@ -391,6 +391,116 @@ namespace Naos.Database.Domain.Test.MemoryStream
         }
 
         [Fact]
+        public static void StandardGetDistinctStringSerializedIds___Should_return_distinct_ids_of_records_matching_id_and_object_types___When_RecordFilter_specifies_IdTypes_and_ObjectTypes()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            for (var idx = 0; idx < 2; idx++)
+            {
+                stream.PutWithId<int?, MyObject>(null, A.Dummy<MyObject>());
+                stream.PutWithId("id-1", A.Dummy<MyObject>());
+                stream.PutWithId("id-2", A.Dummy<MyObject>());
+                stream.PutWithId("id-3", A.Dummy<string>());
+            }
+
+            IReadOnlyCollection<string> GetActual(RecordFilter recordFilter) => stream
+                .Execute(new StandardGetDistinctStringSerializedIdsOp(recordFilter))
+                .Select(_ => _.StringSerializedId)
+                .ToList();
+
+            string Serialize(string id) => stream.IdSerializer.SerializeToString(id);
+
+            // Act
+            var actualAll = GetActual(new RecordFilter());
+            var actualObjectType = GetActual(new RecordFilter(objectTypes: new[] { typeof(MyObject).ToRepresentation() }));
+            var actualIdType = GetActual(new RecordFilter(idTypes: new[] { typeof(string).ToRepresentation() }));
+            var actualIdTypeAndObjectType = GetActual(new RecordFilter(idTypes: new[] { typeof(string).ToRepresentation() }, objectTypes: new[] { typeof(MyObject).ToRepresentation() }));
+
+            // Assert
+            actualAll.AsTest().Must().BeUnorderedEqualTo(new[] { null, Serialize("id-1"), Serialize("id-2"), Serialize("id-3") });
+            actualObjectType.AsTest().Must().BeUnorderedEqualTo(new[] { null, Serialize("id-1"), Serialize("id-2") });
+            actualIdType.AsTest().Must().BeUnorderedEqualTo(new[] { Serialize("id-1"), Serialize("id-2"), Serialize("id-3") });
+            actualIdTypeAndObjectType.AsTest().Must().BeUnorderedEqualTo(new[] { Serialize("id-1"), Serialize("id-2") });
+        }
+
+        [Fact]
+        public static void StandardGetDistinctStringSerializedIds___Should_return_distinct_ids_of_records_matching_tags___When_RecordFilter_specifies_Tags()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var tagOne = new NamedValue<string>("tag", "one");
+            var tagTwo = new NamedValue<string>("tag", "two");
+
+            stream.PutWithId("id-1", A.Dummy<NamedResourceLocator>(), tags: new[] { tagOne });
+            stream.PutWithId("id-1", A.Dummy<NamedResourceLocator>(), tags: new[] { tagOne });
+            stream.PutWithId("id-2", A.Dummy<NamedResourceLocator>(), tags: new[] { tagTwo });
+
+            IReadOnlyCollection<string> GetActual(RecordFilter recordFilter) => stream
+                .Execute(new StandardGetDistinctStringSerializedIdsOp(recordFilter))
+                .Select(_ => _.StringSerializedId)
+                .ToList();
+
+            // Act
+            var actualMatchingTag = GetActual(new RecordFilter(tags: new[] { tagOne }));
+            var actualWrongTagValue = GetActual(new RecordFilter(tags: new[] { new NamedValue<string>("tag", "monkey") }));
+            var actualWrongTagName = GetActual(new RecordFilter(tags: new[] { new NamedValue<string>("monkey", "one") }));
+            var actualMatchingTagWrongIdType = GetActual(new RecordFilter(idTypes: new[] { typeof(int).ToRepresentation() }, tags: new[] { tagOne }));
+            var actualMatchingTagWrongObjectType = GetActual(new RecordFilter(objectTypes: new[] { typeof(MyObject).ToRepresentation() }, tags: new[] { tagOne }));
+
+            // Assert
+            actualMatchingTag.AsTest().Must().BeUnorderedEqualTo(new[] { stream.IdSerializer.SerializeToString("id-1") });
+            actualWrongTagValue.AsTest().Must().BeEmptyEnumerable();
+            actualWrongTagName.AsTest().Must().BeEmptyEnumerable();
+            actualMatchingTagWrongIdType.AsTest().Must().BeEmptyEnumerable();
+            actualMatchingTagWrongObjectType.AsTest().Must().BeEmptyEnumerable();
+        }
+
+        [Fact]
+        public static void StandardGetDistinctStringSerializedIds___Should_return_each_matching_id_once___When_ids_have_records_of_multiple_object_types()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var idsWithBothTypes = new[] { "id-1", "id-2", "id-3" };
+
+            foreach (var id in idsWithBothTypes)
+            {
+                stream.PutWithId(id, A.Dummy<short>());
+                stream.PutWithId(id, A.Dummy<long>());
+            }
+
+            stream.PutWithId("id-4", A.Dummy<long>());
+
+            IReadOnlyCollection<string> GetActual(RecordFilter recordFilter) => stream
+                .Execute(new StandardGetDistinctStringSerializedIdsOp(recordFilter))
+                .Select(_ => _.StringSerializedId)
+                .ToList();
+
+            // Act
+            var actualAll = GetActual(new RecordFilter());
+            var actualShort = GetActual(new RecordFilter(objectTypes: new[] { typeof(short).ToRepresentation() }));
+
+            // Assert
+            actualAll.AsTest().Must().BeUnorderedEqualTo(new[] { "id-1", "id-2", "id-3", "id-4" }.Select(_ => stream.IdSerializer.SerializeToString(_)).ToList());
+            actualShort.AsTest().Must().BeUnorderedEqualTo(idsWithBothTypes.Select(_ => stream.IdSerializer.SerializeToString(_)).ToList());
+        }
+
+        [Fact]
+        public static void StandardGetDistinctStringSerializedIds___Should_return_empty_collection___When_stream_has_no_records()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            // Act
+            var actual = stream.Execute(new StandardGetDistinctStringSerializedIdsOp(new RecordFilter()));
+
+            // Assert
+            actual.AsTest().Must().BeEmptyEnumerable();
+        }
+
+        [Fact]
         public static void StandardGetLatestRecord___Should_return_latest_object___When_some_objects_in_stream_have_been_deprecated()
         {
             // Arrange
@@ -473,6 +583,587 @@ namespace Naos.Database.Domain.Test.MemoryStream
         }
 
         [Fact]
+        public static void StandardTryHandleRecord___Should_handle_record_with_null_payload___When_null_object_was_put()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var concern = "test-concern";
+
+            stream.PutWithId<string, MyObject>("id-1", null, typeSelectionStrategy: TypeSelectionStrategy.UseDeclaredType);
+
+            // Act
+            var actualFirstAttempt = stream.Execute(new StandardTryHandleRecordOp(concern, new RecordFilter()));
+
+            stream.GetStreamRecordHandlingProtocols().Execute(new CompleteRunningHandleRecordOp(actualFirstAttempt.RecordToHandle.InternalRecordId, concern));
+
+            var actualSecondAttempt = stream.Execute(new StandardTryHandleRecordOp(concern, new RecordFilter()));
+
+            // Assert
+            actualFirstAttempt.RecordToHandle.AsTest().Must().NotBeNull();
+            actualFirstAttempt.RecordToHandle.GetDescribedSerialization().DeserializePayloadUsingSpecificFactory<MyObject>(stream.SerializerFactory).AsTest().Must().BeNull();
+            actualSecondAttempt.RecordToHandle.AsTest().Must().BeNull();
+        }
+
+        [Fact]
+        public static void StandardTryHandleRecord___Should_claim_oldest_available_record_and_set_its_status_to_Running___When_called()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var concern = "test-concern";
+
+            stream.PutWithId("id-1", A.Dummy<NamedResourceLocator>());
+            stream.PutWithId("id-2", A.Dummy<NamedResourceLocator>());
+
+            // Act
+            var actualFirst = TryHandle(stream, concern);
+            var actualSecond = TryHandle(stream, concern);
+            var actualThird = TryHandle(stream, concern);
+
+            // Assert
+            actualFirst.RecordToHandle.InternalRecordId.AsTest().Must().BeEqualTo(1L);
+            actualSecond.RecordToHandle.InternalRecordId.AsTest().Must().BeEqualTo(2L);
+            actualThird.RecordToHandle.AsTest().Must().BeNull();
+            actualThird.IsBlocked.AsTest().Must().BeFalse();
+
+            GetHandlingStatus(stream, concern, 1).AsTest().Must().BeEqualTo(HandlingStatus.Running);
+            GetHandlingStatus(stream, concern, 2).AsTest().Must().BeEqualTo(HandlingStatus.Running);
+        }
+
+        [Fact]
+        public static void StandardTryHandleRecord___Should_handle_records_independently_for_each_concern___When_called_with_different_concerns()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var concern1 = "test-concern-1";
+            var concern2 = "test-concern-2";
+
+            stream.PutWithId("id-1", A.Dummy<NamedResourceLocator>());
+
+            var internalRecordId = TryHandle(stream, concern1).RecordToHandle.InternalRecordId;
+            stream.GetStreamRecordHandlingProtocols().Execute(new CompleteRunningHandleRecordOp(internalRecordId, concern1));
+
+            // Act
+            var actualConcern1 = TryHandle(stream, concern1);
+            var actualConcern2 = TryHandle(stream, concern2);
+
+            // Assert
+            actualConcern1.RecordToHandle.AsTest().Must().BeNull();
+            actualConcern2.RecordToHandle.InternalRecordId.AsTest().Must().BeEqualTo(internalRecordId);
+
+            GetHandlingStatus(stream, concern1, internalRecordId).AsTest().Must().BeEqualTo(HandlingStatus.Completed);
+            GetHandlingStatus(stream, concern2, internalRecordId).AsTest().Must().BeEqualTo(HandlingStatus.Running);
+        }
+
+        [Fact]
+        public static void StandardTryHandleRecord___Should_tag_the_Running_handling_entry_with_the_specified_tags___When_tags_are_specified_and_InheritRecordTags_is_false()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var concern = "test-concern";
+            var recordTags = new[] { new NamedValue<string>("record-tag", "record-value") };
+            var handlingTags = new[] { new NamedValue<string>("handling-tag", "handling-value") };
+
+            stream.PutWithId("id-1", A.Dummy<NamedResourceLocator>(), tags: recordTags);
+
+            // Act
+            stream.Execute(new StandardTryHandleRecordOp(concern, new RecordFilter(), tags: handlingTags));
+
+            // Assert
+            var actual = stream.Execute(new StandardGetHandlingHistoryOp(1, concern)).Single(_ => _.Status == HandlingStatus.Running);
+            actual.Tags.ToList().AsTest().Must().BeUnorderedEqualTo(handlingTags);
+        }
+
+        [Fact]
+        public static void StandardTryHandleRecord___Should_tag_the_Running_handling_entry_with_the_specified_tags_and_the_record_tags___When_InheritRecordTags_is_true()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var concern = "test-concern";
+            var recordTags = new[] { new NamedValue<string>("record-tag", "record-value") };
+            var handlingTags = new[] { new NamedValue<string>("handling-tag", "handling-value") };
+
+            stream.PutWithId("id-1", A.Dummy<NamedResourceLocator>(), tags: recordTags);
+
+            // Act
+            stream.Execute(new StandardTryHandleRecordOp(concern, new RecordFilter(), inheritRecordTags: true, tags: handlingTags));
+
+            // Assert
+            var actual = stream.Execute(new StandardGetHandlingHistoryOp(1, concern)).Single(_ => _.Status == HandlingStatus.Running);
+            actual.Tags.ToList().AsTest().Must().BeUnorderedEqualTo(handlingTags.Concat(recordTags).ToList());
+        }
+
+        [Fact]
+        public static void StandardTryHandleRecord___Should_not_tag_the_Running_handling_entry_with_the_RecordFilter_tags___When_tags_are_not_specified_and_InheritRecordTags_is_false()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var concern = "test-concern";
+            var recordTags = new[] { new NamedValue<string>("record-tag", "record-value") };
+
+            stream.PutWithId("id-1", A.Dummy<NamedResourceLocator>(), tags: recordTags);
+
+            // Act
+            stream.Execute(new StandardTryHandleRecordOp(concern, new RecordFilter(tags: recordTags)));
+
+            // Assert
+            var actual = stream.Execute(new StandardGetHandlingHistoryOp(1, concern)).Single(_ => _.Status == HandlingStatus.Running);
+            (actual.Tags ?? new NamedValue<string>[0]).AsTest().Must().BeEmptyEnumerable();
+        }
+
+        [Fact]
+        public static void StandardGetHandlingStatus___Should_return_AvailableByDefault___When_record_has_never_been_handled()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            stream.PutWithId("id-1", A.Dummy<NamedResourceLocator>());
+
+            // Act
+            var actual = GetHandlingStatus(stream, "test-concern", 1);
+
+            // Assert
+            actual.AsTest().Must().BeEqualTo(HandlingStatus.AvailableByDefault);
+        }
+
+        [Fact]
+        public static void StandardGetHandlingStatus___Should_return_statuses_of_records_matching_RecordFilter_and_HandlingFilter___When_called()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var concern = "test-concern";
+            var tag = new NamedValue<string>("tag", "value");
+
+            stream.PutWithId("id-1", A.Dummy<NamedResourceLocator>(), tags: new[] { tag });
+            stream.PutWithId("id-2", A.Dummy<NamedResourceLocator>(), tags: new[] { tag });
+            stream.PutWithId("id-3", A.Dummy<NamedResourceLocator>());
+
+            TryHandle(stream, concern);
+
+            // Act
+            var actualByTag = stream.Execute(new StandardGetHandlingStatusOp(concern, new RecordFilter(tags: new[] { tag }), new HandlingFilter()));
+            var actualRunning = stream.Execute(new StandardGetHandlingStatusOp(concern, new RecordFilter(), new HandlingFilter(new[] { HandlingStatus.Running })));
+            var actualAvailableByDefault = stream.Execute(new StandardGetHandlingStatusOp(concern, new RecordFilter(), new HandlingFilter(new[] { HandlingStatus.AvailableByDefault })));
+
+            // Assert
+            actualByTag.Keys.ToList().AsTest().Must().BeUnorderedEqualTo(new[] { 1L, 2L });
+            actualByTag[1].AsTest().Must().BeEqualTo(HandlingStatus.Running);
+            actualByTag[2].AsTest().Must().BeEqualTo(HandlingStatus.AvailableByDefault);
+
+            actualRunning.Keys.ToList().AsTest().Must().BeUnorderedEqualTo(new[] { 1L });
+            actualAvailableByDefault.Keys.ToList().AsTest().Must().BeUnorderedEqualTo(new[] { 2L, 3L });
+        }
+
+        [Fact]
+        public static void StandardGetHandlingStatus___Should_return_the_latest_status_of_only_those_records_having_a_handling_entry_with_the_HandlingFilter_tags___When_HandlingFilter_specifies_tags()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var concern = "test-concern";
+            var handlingTags = new[] { new NamedValue<string>("handling-tag", "handling-value") };
+
+            stream.PutWithId("id-1", A.Dummy<NamedResourceLocator>());
+            stream.PutWithId("id-2", A.Dummy<NamedResourceLocator>());
+            stream.PutWithId("id-3", A.Dummy<NamedResourceLocator>());
+
+            stream.Execute(new StandardTryHandleRecordOp(concern, new RecordFilter(), tags: handlingTags));
+            TryHandle(stream, concern);
+
+            var operation = new StandardGetHandlingStatusOp(concern, new RecordFilter(), new HandlingFilter(tags: handlingTags));
+
+            // Act
+            var actualWhileRunning = stream.Execute(operation);
+
+            stream.GetStreamRecordHandlingProtocols().Execute(new CompleteRunningHandleRecordOp(1, concern));
+
+            var actualAfterCompleted = stream.Execute(operation);
+
+            // Assert
+            actualWhileRunning.Keys.ToList().AsTest().Must().BeUnorderedEqualTo(new[] { 1L });
+            actualWhileRunning[1].AsTest().Must().BeEqualTo(HandlingStatus.Running);
+
+            // The Completed entry is not tagged, but the record still has an earlier handling entry with the tags.
+            actualAfterCompleted.Keys.ToList().AsTest().Must().BeUnorderedEqualTo(new[] { 1L });
+            actualAfterCompleted[1].AsTest().Must().BeEqualTo(HandlingStatus.Completed);
+        }
+
+        [Fact]
+        public static void StandardGetHandlingHistory___Should_return_empty_collection___When_record_has_never_been_handled()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            stream.PutWithId("id-1", A.Dummy<NamedResourceLocator>());
+
+            // Act
+            var actual = stream.Execute(new StandardGetHandlingHistoryOp(1, "test-concern"));
+
+            // Assert
+            actual.AsTest().Must().BeEmptyEnumerable();
+        }
+
+        [Fact]
+        public static void StandardGetHandlingHistory___Should_return_an_entry_for_each_status_change_plus_AvailableByDefault___When_record_has_been_handled()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var concern = "test-concern";
+
+            stream.PutWithId("id-1", A.Dummy<NamedResourceLocator>());
+
+            var handlingProtocols = stream.GetStreamRecordHandlingProtocols();
+            var internalRecordId = TryHandle(stream, concern).RecordToHandle.InternalRecordId;
+            handlingProtocols.Execute(new CancelRunningHandleRecordOp(internalRecordId, concern, "cancel"));
+            TryHandle(stream, concern);
+            handlingProtocols.Execute(new CompleteRunningHandleRecordOp(internalRecordId, concern));
+
+            // Act
+            var actual = stream.Execute(new StandardGetHandlingHistoryOp(internalRecordId, concern));
+
+            // Assert
+            actual.Select(_ => _.Status).ToList().AsTest().Must().BeUnorderedEqualTo(new[]
+            {
+                HandlingStatus.AvailableByDefault,
+                HandlingStatus.Running,
+                HandlingStatus.AvailableAfterExternalCancellation,
+                HandlingStatus.Running,
+                HandlingStatus.Completed,
+            });
+
+            actual.Select(_ => _.InternalRecordId).Distinct().ToList().AsTest().Must().BeUnorderedEqualTo(new[] { internalRecordId });
+        }
+
+        [Fact]
+        public static void CancelRunningHandleRecord___Should_make_record_available_to_be_handled_again___When_record_is_Running()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var concern = "test-concern";
+
+            stream.PutWithId("id-1", A.Dummy<NamedResourceLocator>());
+
+            var internalRecordId = TryHandle(stream, concern).RecordToHandle.InternalRecordId;
+
+            // Act
+            stream.GetStreamRecordHandlingProtocols().Execute(new CancelRunningHandleRecordOp(internalRecordId, concern, "cancel"));
+
+            // Assert
+            GetHandlingStatus(stream, concern, internalRecordId).AsTest().Must().BeEqualTo(HandlingStatus.AvailableAfterExternalCancellation);
+            TryHandle(stream, concern).RecordToHandle.InternalRecordId.AsTest().Must().BeEqualTo(internalRecordId);
+            GetHandlingStatus(stream, concern, internalRecordId).AsTest().Must().BeEqualTo(HandlingStatus.Running);
+        }
+
+        [Fact]
+        public static void SelfCancelRunningHandleRecord___Should_make_record_available_to_be_handled_again___When_record_is_Running()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var concern = "test-concern";
+
+            stream.PutWithId("id-1", A.Dummy<NamedResourceLocator>());
+
+            var internalRecordId = TryHandle(stream, concern).RecordToHandle.InternalRecordId;
+
+            // Act
+            stream.GetStreamRecordHandlingProtocols().Execute(new SelfCancelRunningHandleRecordOp(internalRecordId, concern, "self-cancel"));
+
+            // Assert
+            GetHandlingStatus(stream, concern, internalRecordId).AsTest().Must().BeEqualTo(HandlingStatus.AvailableAfterSelfCancellation);
+            TryHandle(stream, concern).RecordToHandle.InternalRecordId.AsTest().Must().BeEqualTo(internalRecordId);
+            GetHandlingStatus(stream, concern, internalRecordId).AsTest().Must().BeEqualTo(HandlingStatus.Running);
+        }
+
+        [Fact]
+        public static void CompleteRunningHandleRecord___Should_set_status_to_Completed_and_not_handle_record_again___When_record_is_Running()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var concern = "test-concern";
+
+            stream.PutWithId("id-1", A.Dummy<NamedResourceLocator>());
+
+            var internalRecordId = TryHandle(stream, concern).RecordToHandle.InternalRecordId;
+
+            // Act
+            stream.GetStreamRecordHandlingProtocols().Execute(new CompleteRunningHandleRecordOp(internalRecordId, concern));
+
+            // Assert
+            GetHandlingStatus(stream, concern, internalRecordId).AsTest().Must().BeEqualTo(HandlingStatus.Completed);
+            TryHandle(stream, concern).RecordToHandle.AsTest().Must().BeNull();
+        }
+
+        [Fact]
+        public static void CompleteRunningHandleRecord___Should_complete_record_but_not_allow_new_handling___When_stream_handling_is_disabled()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var concern = "test-concern";
+
+            stream.PutWithId("id-1", A.Dummy<NamedResourceLocator>());
+            stream.PutWithId("id-2", A.Dummy<NamedResourceLocator>());
+
+            var handlingProtocols = stream.GetStreamRecordHandlingProtocols();
+            var internalRecordId = TryHandle(stream, concern).RecordToHandle.InternalRecordId;
+
+            handlingProtocols.Execute(new DisableHandlingForStreamOp("disable"));
+
+            // Act
+            var actualWhileDisabled = TryHandle(stream, concern);
+            handlingProtocols.Execute(new CompleteRunningHandleRecordOp(internalRecordId, concern));
+            handlingProtocols.Execute(new EnableHandlingForStreamOp("enable"));
+            var actualAfterEnabled = TryHandle(stream, concern);
+
+            // Assert
+            actualWhileDisabled.RecordToHandle.AsTest().Must().BeNull();
+            GetHandlingStatus(stream, concern, internalRecordId).AsTest().Must().BeEqualTo(HandlingStatus.Completed);
+            actualAfterEnabled.RecordToHandle.InternalRecordId.AsTest().Must().BeEqualTo(2L);
+        }
+
+        [Fact]
+        public static void ResetCompletedHandleRecord___Should_make_record_available_to_be_handled_again___When_record_is_Completed()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var concern = "test-concern";
+
+            stream.PutWithId("id-1", A.Dummy<NamedResourceLocator>());
+
+            var handlingProtocols = stream.GetStreamRecordHandlingProtocols();
+            var internalRecordId = TryHandle(stream, concern).RecordToHandle.InternalRecordId;
+            handlingProtocols.Execute(new CompleteRunningHandleRecordOp(internalRecordId, concern));
+
+            // Act
+            handlingProtocols.Execute(new ResetCompletedHandleRecordOp(internalRecordId, concern, "reset"));
+
+            // Assert
+            GetHandlingStatus(stream, concern, internalRecordId).AsTest().Must().BeEqualTo(HandlingStatus.AvailableAfterCompletion);
+            TryHandle(stream, concern).RecordToHandle.InternalRecordId.AsTest().Must().BeEqualTo(internalRecordId);
+        }
+
+        [Fact]
+        public static void FailRunningHandleRecord___Should_set_status_to_Failed_and_not_handle_record_again___When_record_is_Running()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var concern = "test-concern";
+
+            stream.PutWithId("id-1", A.Dummy<NamedResourceLocator>());
+
+            var internalRecordId = TryHandle(stream, concern).RecordToHandle.InternalRecordId;
+
+            // Act
+            stream.GetStreamRecordHandlingProtocols().Execute(new FailRunningHandleRecordOp(internalRecordId, concern, "fail"));
+
+            // Assert
+            GetHandlingStatus(stream, concern, internalRecordId).AsTest().Must().BeEqualTo(HandlingStatus.Failed);
+            TryHandle(stream, concern).RecordToHandle.AsTest().Must().BeNull();
+        }
+
+        [Fact]
+        public static void ResetFailedHandleRecord___Should_make_record_available_to_be_handled_again___When_record_is_Failed()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var concern = "test-concern";
+
+            stream.PutWithId("id-1", A.Dummy<NamedResourceLocator>());
+
+            var handlingProtocols = stream.GetStreamRecordHandlingProtocols();
+            var internalRecordId = TryHandle(stream, concern).RecordToHandle.InternalRecordId;
+            handlingProtocols.Execute(new FailRunningHandleRecordOp(internalRecordId, concern, "fail"));
+
+            // Act
+            handlingProtocols.Execute(new ResetFailedHandleRecordOp(internalRecordId, concern, "reset"));
+
+            // Assert
+            GetHandlingStatus(stream, concern, internalRecordId).AsTest().Must().BeEqualTo(HandlingStatus.AvailableAfterFailure);
+            TryHandle(stream, concern).RecordToHandle.InternalRecordId.AsTest().Must().BeEqualTo(internalRecordId);
+        }
+
+        [Fact]
+        public static void ArchiveFailureToHandleRecord___Should_set_status_to_ArchivedAfterFailure_and_not_handle_record_again___When_record_is_Failed()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var concern = "test-concern";
+
+            stream.PutWithId("id-1", A.Dummy<NamedResourceLocator>());
+
+            var handlingProtocols = stream.GetStreamRecordHandlingProtocols();
+            var internalRecordId = TryHandle(stream, concern).RecordToHandle.InternalRecordId;
+            handlingProtocols.Execute(new FailRunningHandleRecordOp(internalRecordId, concern, "fail"));
+
+            // Act
+            handlingProtocols.Execute(new ArchiveFailureToHandleRecordOp(internalRecordId, concern, "archive"));
+
+            // Assert
+            GetHandlingStatus(stream, concern, internalRecordId).AsTest().Must().BeEqualTo(HandlingStatus.ArchivedAfterFailure);
+            TryHandle(stream, concern).RecordToHandle.AsTest().Must().BeNull();
+        }
+
+        [Fact]
+        public static void DisableHandlingForStream___Should_block_all_handling_until_handling_is_enabled___When_called()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var concern = "test-concern";
+
+            stream.PutWithId("id-1", A.Dummy<NamedResourceLocator>());
+
+            var handlingProtocols = stream.GetStreamRecordHandlingProtocols();
+
+            // Act
+            handlingProtocols.Execute(new DisableHandlingForStreamOp("disable"));
+            var actualIsDisabledAfterDisable = stream.IsRecordHandlingDisabled();
+            var actualWhileDisabled = TryHandle(stream, concern);
+
+            handlingProtocols.Execute(new EnableHandlingForStreamOp("enable"));
+            var actualIsDisabledAfterEnable = stream.IsRecordHandlingDisabled();
+            var actualAfterEnabled = TryHandle(stream, concern);
+
+            // Assert
+            actualIsDisabledAfterDisable.AsTest().Must().BeTrue();
+            actualWhileDisabled.RecordToHandle.AsTest().Must().BeNull();
+            actualWhileDisabled.IsBlocked.AsTest().Must().BeTrue();
+
+            actualIsDisabledAfterEnable.AsTest().Must().BeFalse();
+            actualAfterEnabled.RecordToHandle.InternalRecordId.AsTest().Must().BeEqualTo(1L);
+        }
+
+        [Fact]
+        public static void DisableHandlingForRecord___Should_block_handling_of_the_record_for_all_concerns___When_called()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var concern1 = "test-concern-1";
+            var concern2 = "test-concern-2";
+
+            stream.PutWithId("id-1", A.Dummy<NamedResourceLocator>());
+            stream.PutWithId("id-2", A.Dummy<NamedResourceLocator>());
+
+            // Act
+            stream.GetStreamRecordHandlingProtocols().Execute(new DisableHandlingForRecordOp(1, "disable"));
+
+            // Assert
+            GetHandlingStatus(stream, concern1, 1).AsTest().Must().BeEqualTo(HandlingStatus.DisabledForRecord);
+            GetHandlingStatus(stream, concern2, 1).AsTest().Must().BeEqualTo(HandlingStatus.DisabledForRecord);
+            GetHandlingStatus(stream, concern1, 2).AsTest().Must().BeEqualTo(HandlingStatus.AvailableByDefault);
+
+            TryHandle(stream, concern1).RecordToHandle.InternalRecordId.AsTest().Must().BeEqualTo(2L);
+            TryHandle(stream, concern2).RecordToHandle.InternalRecordId.AsTest().Must().BeEqualTo(2L);
+        }
+
+        [Fact]
+        public static void DoesAnyExistById_TId___Should_return_true_only_when_a_record_matching_the_id_and_specified_object_type_exists___When_called()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var id = "id-1";
+
+            stream.PutWithId(id, A.Dummy<NamedResourceLocator>());
+            stream.PutWithId("id-2", A.Dummy<MyObject>());
+
+            // Act
+            var actualAnyType = stream.DoesAnyExistById(id);
+            var actualMatchingType = stream.DoesAnyExistById(id, typeof(NamedResourceLocator).ToRepresentation());
+            var actualOtherType = stream.DoesAnyExistById(id, typeof(MyObject).ToRepresentation());
+            var actualOtherId = stream.DoesAnyExistById("id-3");
+
+            // Assert
+            actualAnyType.AsTest().Must().BeTrue();
+            actualMatchingType.AsTest().Must().BeTrue();
+            actualOtherType.AsTest().Must().BeFalse();
+            actualOtherId.AsTest().Must().BeFalse();
+        }
+
+        [Fact]
+        public static void DoesAnyExistById_TId___Should_return_true_only_when_a_record_with_matching_tags_exists___When_tagsToMatch_specified()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var id = "id-1";
+            var tag1 = new NamedValue<string>("tag-1", "value-1");
+            var tag2 = new NamedValue<string>("tag-2", "value-2");
+
+            stream.PutWithId(id, A.Dummy<NamedResourceLocator>(), tags: new[] { tag1 });
+
+            // Act
+            var actualMatchingTag = stream.DoesAnyExistById(id, tagsToMatch: new[] { tag1 });
+            var actualNonMatchingTag = stream.DoesAnyExistById(id, tagsToMatch: new[] { tag2 });
+
+            // Assert
+            actualMatchingTag.AsTest().Must().BeTrue();
+            actualNonMatchingTag.AsTest().Must().BeFalse();
+        }
+
+        [Fact]
+        public static void DoesAnyExistById_TId___Should_reflect_deprecation_state___When_DeprecatedIdTypes_specified()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var id = "id-1";
+            var deprecatedIdTypes = new[] { typeof(IdDeprecatedEvent<NamedResourceLocator>).ToRepresentation() };
+
+            stream.PutWithId(id, A.Dummy<NamedResourceLocator>());
+            stream.PutWithId(id, new IdDeprecatedEvent<NamedResourceLocator>(DateTime.UtcNow));
+
+            // Act
+            var actualIgnoringDeprecation = stream.DoesAnyExistById(id);
+            var actualAfterDeprecation = stream.DoesAnyExistById(id, deprecatedIdTypes: deprecatedIdTypes);
+
+            stream.PutWithId(id, A.Dummy<NamedResourceLocator>());
+            var actualAfterPutAgain = stream.DoesAnyExistById(id, deprecatedIdTypes: deprecatedIdTypes);
+
+            // Assert
+            actualIgnoringDeprecation.AsTest().Must().BeTrue();
+            actualAfterDeprecation.AsTest().Must().BeFalse();
+            actualAfterPutAgain.AsTest().Must().BeTrue();
+        }
+
+        [Fact]
+        public static void DoesAnyExistById_TId_TObject___Should_return_true_only_when_a_record_with_the_id_and_object_type_TObject_exists___When_called()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var id = "id-1";
+
+            stream.PutWithId(id, A.Dummy<MyObject>());
+            stream.PutWithId("id-2", A.Dummy<NamedResourceLocator>());
+
+            // Act
+            var actualMatchingType = stream.DoesAnyExistById<string, MyObject>(id);
+            var actualOtherType = stream.DoesAnyExistById<string, NamedResourceLocator>(id);
+            var actualOtherId = stream.DoesAnyExistById<string, MyObject>("id-3");
+
+            // Assert
+            actualMatchingType.AsTest().Must().BeTrue();
+            actualOtherType.AsTest().Must().BeFalse();
+            actualOtherId.AsTest().Must().BeFalse();
+        }
+
+        [Fact]
         public static void GetAllObjects_TObject___Should_return_all_object_of_the_specified_type___When_called()
         {
             // Arrange
@@ -493,6 +1184,26 @@ namespace Naos.Database.Domain.Test.MemoryStream
 
             // Assert
             actual.AsTest().Must().BeSequenceEqualTo(expected);
+        }
+
+        [Fact]
+        public static void GetAllObjects_TObject___Should_return_null_elements_for_null_objects___When_some_objects_of_type_TObject_are_null()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var object1 = A.Dummy<NamedResourceLocator>();
+            var object3 = A.Dummy<NamedResourceLocator>();
+
+            stream.PutWithId("id-1", object1);
+            stream.PutWithId<string, NamedResourceLocator>("id-2", null, typeSelectionStrategy: TypeSelectionStrategy.UseDeclaredType);
+            stream.PutWithId("id-3", object3);
+
+            // Act
+            var actual = stream.GetAllObjects<NamedResourceLocator>();
+
+            // Assert
+            actual.AsTest().Must().BeSequenceEqualTo(new[] { object1, null, object3 });
         }
 
         [Fact]
@@ -575,6 +1286,214 @@ namespace Naos.Database.Domain.Test.MemoryStream
 
             // Assert
             actual.AsTest().Must().BeSequenceEqualTo(expected);
+        }
+
+        [Fact]
+        public static void GetAllRecords_TObject___Should_return_records_matching_tags_according_to_TagMatchStrategy___When_tagsToMatch_specified()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var tagA = new NamedValue<string>("tag-a", "value-a");
+            var tagB = new NamedValue<string>("tag-b", "value-b");
+            var tagC = new NamedValue<string>("tag-c", "value-c");
+
+            var objectWithA = A.Dummy<NamedResourceLocator>();
+            var objectWithAB = A.Dummy<NamedResourceLocator>();
+            var objectWithABC = A.Dummy<NamedResourceLocator>();
+            var objectWithC = A.Dummy<NamedResourceLocator>();
+
+            stream.Put(objectWithA, tags: new[] { tagA });
+            stream.Put(objectWithAB, tags: new[] { tagA, tagB });
+            stream.Put(objectWithABC, tags: new[] { tagA, tagB, tagC });
+            stream.Put(objectWithC, tags: new[] { tagC });
+            stream.Put(A.Dummy<NamedResourceLocator>());
+
+            var tagsToMatch = new[] { tagA, tagB };
+
+            IReadOnlyList<NamedResourceLocator> GetActual(TagMatchStrategy tagMatchStrategy) => stream
+                .GetAllRecords<NamedResourceLocator>(tagsToMatch: tagsToMatch, tagMatchStrategy: tagMatchStrategy)
+                .Select(_ => _.Payload)
+                .ToList();
+
+            // Act
+            var actualAny = GetActual(TagMatchStrategy.RecordContainsAnyQueryTag);
+            var actualAll = GetActual(TagMatchStrategy.RecordContainsAllQueryTags);
+            var actualAllAndNoneOther = GetActual(TagMatchStrategy.RecordContainsAllQueryTagsAndNoneOther);
+
+            // Assert
+            actualAny.AsTest().Must().BeSequenceEqualTo(new[] { objectWithA, objectWithAB, objectWithABC });
+            actualAll.AsTest().Must().BeSequenceEqualTo(new[] { objectWithAB, objectWithABC });
+            actualAllAndNoneOther.AsTest().Must().BeSequenceEqualTo(new[] { objectWithAB });
+        }
+
+        [Fact]
+        public static void GetAllRecords_TObject___Should_return_records_with_null_payload_for_null_objects___When_some_objects_of_type_TObject_are_null()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var object1 = A.Dummy<NamedResourceLocator>();
+            var object3 = A.Dummy<NamedResourceLocator>();
+
+            stream.PutWithId("id-1", object1);
+            stream.PutWithId<string, NamedResourceLocator>("id-2", null, typeSelectionStrategy: TypeSelectionStrategy.UseDeclaredType);
+            stream.PutWithId("id-3", object3);
+
+            // Act
+            var actual = stream.GetAllRecords<NamedResourceLocator>();
+
+            // Assert
+            actual.Select(_ => _.InternalRecordId).ToList().AsTest().Must().BeSequenceEqualTo(new[] { 1L, 2L, 3L });
+            actual.Select(_ => _.Payload).ToList().AsTest().Must().BeSequenceEqualTo(new[] { object1, null, object3 });
+        }
+
+        [Fact]
+        public static void GetAllRecordsById_TId___Should_return_all_records_having_the_specified_id_in_the_specified_order___When_called()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var id = "id-1";
+
+            stream.PutWithId(id, A.Dummy<NamedResourceLocator>());
+            stream.PutWithId("id-2", A.Dummy<NamedResourceLocator>());
+            stream.PutWithId(id, A.Dummy<MyObject>());
+            stream.PutWithId(id, A.Dummy<NamedResourceLocator>());
+
+            // Act
+            var actualAll = stream.GetAllRecordsById(id).Select(_ => _.InternalRecordId).ToList();
+            var actualOfType = stream.GetAllRecordsById(id, typeof(NamedResourceLocator).ToRepresentation()).Select(_ => _.InternalRecordId).ToList();
+            var actualDescending = stream.GetAllRecordsById(id, orderRecordsBy: OrderRecordsBy.InternalRecordIdDescending).Select(_ => _.InternalRecordId).ToList();
+
+            // Assert
+            actualAll.AsTest().Must().BeSequenceEqualTo(new[] { 1L, 3L, 4L });
+            actualOfType.AsTest().Must().BeSequenceEqualTo(new[] { 1L, 4L });
+            actualDescending.AsTest().Must().BeSequenceEqualTo(new[] { 4L, 3L, 1L });
+        }
+
+        [Fact]
+        public static void GetAllRecordsById_TId___Should_only_return_records_put_after_the_most_recent_deprecation___When_DeprecatedIdTypes_specified()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var id = "id-1";
+
+            stream.PutWithId(id, A.Dummy<NamedResourceLocator>());
+            stream.PutWithId(id, A.Dummy<NamedResourceLocator>());
+            stream.PutWithId(id, new IdDeprecatedEvent<NamedResourceLocator>(DateTime.UtcNow));
+            stream.PutWithId(id, A.Dummy<NamedResourceLocator>());
+
+            // Act
+            var actual = stream
+                .GetAllRecordsById(
+                    id,
+                    deprecatedIdTypes: new[] { typeof(IdDeprecatedEvent<NamedResourceLocator>).ToRepresentation() })
+                .Select(_ => _.InternalRecordId)
+                .ToList();
+
+            // Assert
+            actual.AsTest().Must().BeSequenceEqualTo(new[] { 4L });
+        }
+
+        [Fact]
+        public static void GetAllRecordsById_TId___Should_return_empty_collection___When_no_records_found_and_RecordNotFoundStrategy_is_ReturnDefault()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            stream.PutWithId("id-2", A.Dummy<NamedResourceLocator>());
+
+            // Act
+            // ReSharper disable once RedundantArgumentDefaultValue - specifically testing this value
+            var actual = stream.GetAllRecordsById("id-1", recordNotFoundStrategy: RecordNotFoundStrategy.ReturnDefault);
+
+            // Assert
+            actual.AsTest().Must().BeEmptyEnumerable();
+        }
+
+        [Fact]
+        public static void GetAllRecordsById_TId___Should_throw_InvalidOperationException___When_no_records_found_and_RecordNotFoundStrategy_is_Throw()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            stream.PutWithId("id-2", A.Dummy<NamedResourceLocator>());
+
+            // Act
+            var actual = Record.Exception(() => stream.GetAllRecordsById("id-1", recordNotFoundStrategy: RecordNotFoundStrategy.Throw));
+
+            // Assert
+            actual.AsTest().Must().BeOfType<InvalidOperationException>();
+        }
+
+        [Fact]
+        public static void GetAllRecordsMetadataById_TId___Should_return_metadata_of_all_records_having_the_specified_id___When_called()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var id = "id-1";
+
+            stream.PutWithId(id, A.Dummy<NamedResourceLocator>(), tags: new[] { A.Dummy<NamedValue<string>>() });
+            stream.PutWithId("id-2", A.Dummy<NamedResourceLocator>());
+            stream.PutWithId(id, A.Dummy<MyObject>());
+
+            var expected = new[]
+            {
+                GetMetadata(stream, id, 1),
+                GetMetadata(stream, id, 3),
+            };
+
+            // Act
+            var actual = stream.GetAllRecordsMetadataById(id);
+
+            // Assert
+            actual.AsTest().Must().BeSequenceEqualTo(expected);
+        }
+
+        [Fact]
+        public static void GetAllRecordsMetadataById_TId___Should_return_metadata_in_descending_order___When_OrderRecordsBy_is_InternalRecordIdDescending()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var id = "id-1";
+
+            stream.PutWithId(id, A.Dummy<NamedResourceLocator>());
+            stream.PutWithId("id-2", A.Dummy<NamedResourceLocator>());
+            stream.PutWithId(id, A.Dummy<MyObject>());
+            stream.PutWithId(id, A.Dummy<NamedResourceLocator>());
+
+            var expected = new[]
+            {
+                GetMetadata(stream, id, 4),
+                GetMetadata(stream, id, 3),
+                GetMetadata(stream, id, 1),
+            };
+
+            // Act
+            var actual = stream.GetAllRecordsMetadataById(id, orderRecordsBy: OrderRecordsBy.InternalRecordIdDescending);
+
+            // Assert
+            actual.AsTest().Must().BeSequenceEqualTo(expected);
+        }
+
+        [Fact]
+        public static void GetAllRecordsMetadataById_TId___Should_return_empty_collection___When_no_records_found_and_RecordNotFoundStrategy_is_ReturnDefault()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            stream.PutWithId("id-2", A.Dummy<NamedResourceLocator>());
+
+            // Act
+            // ReSharper disable once RedundantArgumentDefaultValue - specifically testing this value
+            var actual = stream.GetAllRecordsMetadataById("id-1", recordNotFoundStrategy: RecordNotFoundStrategy.ReturnDefault);
+
+            // Assert
+            actual.AsTest().Must().BeEmptyEnumerable();
         }
 
         [Fact]
@@ -761,6 +1680,57 @@ namespace Naos.Database.Domain.Test.MemoryStream
         }
 
         [Fact]
+        public static void GetLatestObject_TObject___Should_return_latest_object_of_type_TObject___When_later_objects_of_other_types_exist()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var expected = A.Dummy<NamedResourceLocator>();
+
+            stream.Put(A.Dummy<NamedResourceLocator>());
+            stream.PutWithId("id-1", expected);
+            stream.PutWithId("id-2", A.Dummy<MyObject>());
+            stream.Put(A.Dummy<string>());
+
+            // Act
+            var actual = stream.GetLatestObject<NamedResourceLocator>();
+
+            // Assert
+            actual.AsTest().Must().BeEqualTo(expected);
+        }
+
+        [Fact]
+        public static void GetLatestObject_TObject___Should_return_null___When_no_objects_of_type_TObject_and_RecordNotFoundStrategy_is_ReturnDefault()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            stream.PutWithId("id-1", A.Dummy<MyObject>());
+
+            // Act
+            // ReSharper disable once RedundantArgumentDefaultValue - specifically testing this value
+            var actual = stream.GetLatestObject<NamedResourceLocator>(recordNotFoundStrategy: RecordNotFoundStrategy.ReturnDefault);
+
+            // Assert
+            actual.AsTest().Must().BeNull();
+        }
+
+        [Fact]
+        public static void GetLatestObject_TObject___Should_throw_InvalidOperationException___When_no_objects_of_type_TObject_and_RecordNotFoundStrategy_is_Throw()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            stream.PutWithId("id-1", A.Dummy<MyObject>());
+
+            // Act
+            var actual = Record.Exception(() => stream.GetLatestObject<NamedResourceLocator>(recordNotFoundStrategy: RecordNotFoundStrategy.Throw));
+
+            // Assert
+            actual.AsTest().Must().BeOfType<InvalidOperationException>();
+        }
+
+        [Fact]
         public static void GetLatestObjectById_TId_TObject___Should_get_object_put_into_stream___When_called()
         {
             // Arrange
@@ -776,6 +1746,24 @@ namespace Naos.Database.Domain.Test.MemoryStream
 
             // Assert
             actual.AsTest().Must().BeEqualTo(expected);
+        }
+
+        [Fact]
+        public static void GetLatestObjectById_TId_TObject___Should_return_object_put_with_the_specified_id___When_an_object_with_the_same_Id_property_was_put_with_a_different_id()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var expected = new MyObject("id-1", "put-with-id-1");
+
+            stream.PutWithId("id-1", expected);
+            stream.PutWithId("id-2", new MyObject("id-1", "put-with-id-2"));
+
+            // Act
+            var actual = stream.GetLatestObjectById<string, MyObject>("id-1");
+
+            // Assert
+            actual.Field.AsTest().Must().BeEqualTo(expected.Field);
         }
 
         [Fact]
@@ -933,6 +1921,191 @@ namespace Naos.Database.Domain.Test.MemoryStream
             // Assert
             actualAscending.AsTest().Must().BeSequenceEqualTo(new[] { object1, object2, object3 });
             actualDescending.AsTest().Must().BeSequenceEqualTo(new[] { object3, object2, object1 });
+        }
+
+        [Fact]
+        public static void GetLatestRecord_TObject___Should_return_latest_record_of_type_TObject_whose_id_is_not_deprecated___When_DeprecatedIdTypes_specified()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var expected = A.Dummy<NamedResourceLocator>();
+
+            stream.PutWithId("id-1", expected);
+            stream.PutWithId("id-2", A.Dummy<NamedResourceLocator>());
+            stream.PutWithId("id-2", new IdDeprecatedEvent<NamedResourceLocator>(DateTime.UtcNow));
+
+            // Act
+            var actualIgnoringDeprecation = stream.GetLatestRecord<NamedResourceLocator>();
+            var actual = stream.GetLatestRecord<NamedResourceLocator>(deprecatedIdTypes: new[] { typeof(IdDeprecatedEvent<NamedResourceLocator>).ToRepresentation() });
+
+            // Assert
+            actualIgnoringDeprecation.InternalRecordId.AsTest().Must().BeEqualTo(2L);
+            actual.InternalRecordId.AsTest().Must().BeEqualTo(1L);
+            actual.Payload.AsTest().Must().BeEqualTo(expected);
+        }
+
+        [Fact]
+        public static void GetLatestRecord_TObject___Should_return_record_with_null_payload___When_latest_object_of_type_TObject_is_null()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            stream.PutWithId("id-1", A.Dummy<NamedResourceLocator>());
+            stream.PutWithId<string, NamedResourceLocator>("id-2", null, typeSelectionStrategy: TypeSelectionStrategy.UseDeclaredType);
+
+            // Act
+            var actual = stream.GetLatestRecord<NamedResourceLocator>();
+
+            // Assert
+            actual.InternalRecordId.AsTest().Must().BeEqualTo(2L);
+            actual.Payload.AsTest().Must().BeNull();
+        }
+
+        [Fact]
+        public static void GetLatestRecordById_TId___Should_return_latest_record_having_the_specified_id___When_called()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var id = "id-1";
+
+            stream.PutWithId(id, A.Dummy<NamedResourceLocator>());
+            stream.PutWithId(id, A.Dummy<MyObject>());
+            stream.PutWithId("id-2", A.Dummy<NamedResourceLocator>());
+
+            // Act
+            var actualAnyType = stream.GetLatestRecordById(id);
+            var actualOfType = stream.GetLatestRecordById(id, typeof(NamedResourceLocator).ToRepresentation());
+
+            // Assert
+            actualAnyType.InternalRecordId.AsTest().Must().BeEqualTo(2L);
+            actualAnyType.Metadata.Id.AsTest().Must().BeEqualTo(id);
+            actualAnyType.Metadata.TypeRepresentationOfObject.WithVersion.AsTest().Must().BeEqualTo(typeof(MyObject).ToRepresentation());
+
+            actualOfType.InternalRecordId.AsTest().Must().BeEqualTo(1L);
+        }
+
+        [Fact]
+        public static void GetLatestRecordById_TId___Should_return_null___When_id_has_been_deprecated_and_DeprecatedIdTypes_specified()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var id = "id-1";
+
+            stream.PutWithId(id, A.Dummy<NamedResourceLocator>());
+            stream.PutWithId(id, new IdDeprecatedEvent<NamedResourceLocator>(DateTime.UtcNow));
+
+            // Act
+            var actual = stream.GetLatestRecordById(id, deprecatedIdTypes: new[] { typeof(IdDeprecatedEvent<NamedResourceLocator>).ToRepresentation() });
+
+            // Assert
+            actual.AsTest().Must().BeNull();
+        }
+
+        [Fact]
+        public static void GetLatestRecordById_TId___Should_throw_InvalidOperationException___When_no_record_found_and_RecordNotFoundStrategy_is_Throw()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            stream.PutWithId("id-2", A.Dummy<NamedResourceLocator>());
+
+            // Act
+            var actual = Record.Exception(() => stream.GetLatestRecordById("id-1", recordNotFoundStrategy: RecordNotFoundStrategy.Throw));
+
+            // Assert
+            actual.AsTest().Must().BeOfType<InvalidOperationException>();
+        }
+
+        [Fact]
+        public static void GetLatestRecordById_TId_TObject___Should_return_latest_record_of_type_TObject_with_deserialized_payload___When_later_records_of_other_types_exist()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var id = "id-1";
+            var expected = A.Dummy<NamedResourceLocator>();
+
+            stream.PutWithId(id, A.Dummy<NamedResourceLocator>());
+            stream.PutWithId(id, expected);
+            stream.PutWithId(id, A.Dummy<MyObject>());
+
+            // Act
+            var actual = stream.GetLatestRecordById<string, NamedResourceLocator>(id);
+
+            // Assert
+            actual.InternalRecordId.AsTest().Must().BeEqualTo(2L);
+            actual.Metadata.Id.AsTest().Must().BeEqualTo(id);
+            actual.Payload.AsTest().Must().BeEqualTo(expected);
+        }
+
+        [Fact]
+        public static void GetLatestRecordById_TId_TObject___Should_return_null___When_no_record_of_type_TObject_exists_for_the_id_and_RecordNotFoundStrategy_is_ReturnDefault()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var id = "id-1";
+
+            stream.PutWithId(id, A.Dummy<MyObject>());
+            stream.PutWithId("id-2", A.Dummy<NamedResourceLocator>());
+
+            // Act
+            // ReSharper disable once RedundantArgumentDefaultValue - specifically testing this value
+            var actual = stream.GetLatestRecordById<string, NamedResourceLocator>(id, recordNotFoundStrategy: RecordNotFoundStrategy.ReturnDefault);
+
+            // Assert
+            actual.AsTest().Must().BeNull();
+        }
+
+        [Fact]
+        public static void GetLatestRecordMetadataById_TId___Should_return_metadata_of_latest_record_having_the_id_and_specified_object_type___When_called()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var id = "id-1";
+
+            stream.PutWithId(id, A.Dummy<NamedResourceLocator>());
+            stream.PutWithId(id, A.Dummy<MyObject>());
+            stream.PutWithId("id-2", A.Dummy<NamedResourceLocator>());
+
+            // Act
+            var actualAnyType = stream.GetLatestRecordMetadataById(id);
+            var actualOfType = stream.GetLatestRecordMetadataById(id, typeof(NamedResourceLocator).ToRepresentation());
+            var actualOtherType = stream.GetLatestRecordMetadataById(id, typeof(string).ToRepresentation());
+            var actualOtherId = stream.GetLatestRecordMetadataById("id-3");
+
+            // Assert
+            actualAnyType.AsTest().Must().BeEqualTo(GetMetadata(stream, id, 2));
+            actualOfType.AsTest().Must().BeEqualTo(GetMetadata(stream, id, 1));
+            actualOtherType.AsTest().Must().BeNull();
+            actualOtherId.AsTest().Must().BeNull();
+        }
+
+        [Fact]
+        public static void GetLatestRecordMetadataById_TId___Should_return_metadata_of_latest_record_that_is_not_deprecated___When_DeprecatedIdTypes_specified()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var id = "id-1";
+            var deprecatedIdTypes = new[] { typeof(IdDeprecatedEvent<NamedResourceLocator>).ToRepresentation() };
+
+            stream.PutWithId(id, A.Dummy<NamedResourceLocator>());
+            stream.PutWithId(id, new IdDeprecatedEvent<NamedResourceLocator>(DateTime.UtcNow));
+
+            // Act
+            var actualAfterDeprecation = stream.GetLatestRecordMetadataById(id, deprecatedIdTypes: deprecatedIdTypes);
+
+            stream.PutWithId(id, A.Dummy<NamedResourceLocator>(), tags: new[] { A.Dummy<NamedValue<string>>() });
+            var actualAfterPutAgain = stream.GetLatestRecordMetadataById(id, deprecatedIdTypes: deprecatedIdTypes);
+
+            // Assert
+            actualAfterDeprecation.AsTest().Must().BeNull();
+            actualAfterPutAgain.AsTest().Must().BeEqualTo(GetMetadata(stream, id, 3));
         }
 
         [Fact]
@@ -1383,8 +2556,406 @@ namespace Naos.Database.Domain.Test.MemoryStream
             actual.AsTest().Must().BeOfType<InvalidOperationException>();
         }
 
+        [Fact]
+        public static void GetLatestStringSerializedObjectById_TId___Should_return_serialized_payload_of_latest_record_having_the_specified_id___When_called()
+        {
+            // Arrange
+            var stream = BuildCreatedStream(defaultSerializationFormat: SerializationFormat.String);
+
+            var id = "id-1";
+
+            stream.PutWithId(id, A.Dummy<NamedResourceLocator>());
+            stream.PutWithId(id, A.Dummy<MyObject>());
+
+            string GetExpected(long internalRecordId) => ((StringStreamRecordPayload)stream
+                    .GetAllRecordsById(id)
+                    .Single(_ => _.InternalRecordId == internalRecordId)
+                    .Payload)
+                .SerializedPayload;
+
+            // Act
+            var actualAnyType = stream.GetLatestStringSerializedObjectById(id);
+            var actualOfType = stream.GetLatestStringSerializedObjectById(id, typeof(NamedResourceLocator).ToRepresentation());
+            var actualNotFound = stream.GetLatestStringSerializedObjectById("id-2");
+
+            // Assert
+            actualAnyType.AsTest().Must().BeEqualTo(GetExpected(2));
+            actualOfType.AsTest().Must().BeEqualTo(GetExpected(1));
+            actualNotFound.AsTest().Must().BeNull();
+        }
+
+        [Fact]
+        public static void GetNextUniqueLong___Should_return_increasing_values___When_called_multiple_times()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            // Act
+            var actual = Enumerable.Range(0, 5).Select(_ => stream.GetNextUniqueLong()).ToList();
+
+            // Assert
+            actual.AsTest().Must().BeSequenceEqualTo(actual.OrderBy(_ => _).Distinct().ToList());
+        }
+
+        [Fact]
+        public static void Put_TObject___Should_put_record_with_null_tags___When_tags_not_specified()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            // Act
+            stream.Put(A.Dummy<NamedResourceLocator>());
+
+            // Assert
+            var actual = stream.GetLatestRecord<NamedResourceLocator>();
+            actual.Metadata.Tags.AsTest().Must().BeNull();
+        }
+
+        [Fact]
+        public static void PutWithId_TId_TObject___Should_put_record_with_null_tags___When_tags_not_specified()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            // Act
+            stream.PutWithId("id-1", A.Dummy<NamedResourceLocator>());
+
+            // Assert
+            var actual = stream.GetLatestRecordById("id-1");
+            actual.Metadata.Tags.AsTest().Must().BeNull();
+        }
+
+        [Fact]
+        public static void PutWithId_TId_TObject___Should_round_trip_object___When_id_is_null()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var expected = A.Dummy<MyObject>();
+
+            // Act
+            stream.PutWithId<string, MyObject>(null, expected);
+
+            // Assert
+            var actualById = stream.GetLatestObjectById<string, MyObject>(null);
+            actualById.Id.AsTest().Must().BeEqualTo(expected.Id);
+            actualById.Field.AsTest().Must().BeEqualTo(expected.Field);
+
+            var actualRecord = stream.GetLatestRecord<MyObject>();
+            actualRecord.Metadata.StringSerializedId.AsTest().Must().BeNull();
+            actualRecord.Payload.Id.AsTest().Must().BeEqualTo(expected.Id);
+        }
+
+        [Fact]
+        public static void PutWithId_TId_TObject___Should_round_trip_null_object___When_object_is_null_and_TypeSelectionStrategy_is_UseDeclaredType()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var id = "id-1";
+
+            // Act
+            stream.PutWithId<string, MyObject>(id, null, typeSelectionStrategy: TypeSelectionStrategy.UseDeclaredType);
+
+            // Assert
+            var actual = stream.GetLatestRecordById<string, MyObject>(id);
+            actual.AsTest().Must().NotBeNull();
+            actual.Metadata.TypeRepresentationOfObject.WithVersion.AsTest().Must().BeEqualTo(typeof(MyObject).ToRepresentation());
+            actual.Payload.AsTest().Must().BeNull();
+        }
+
+        [Fact]
+        public static void PutWithId_TId_TObject___Should_throw_InvalidOperationException_and_not_write_when_any_record_has_the_id___When_ExistingRecordStrategy_is_ThrowIfFoundById()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var id = "id-1";
+
+            stream.PutWithId(id, A.Dummy<NamedResourceLocator>());
+
+            // Act
+            var actualException = Record.Exception(() => stream.PutWithId(id, A.Dummy<MyObject>(), existingRecordStrategy: ExistingRecordStrategy.ThrowIfFoundById));
+            var actualOtherIdInternalRecordId = stream.PutWithIdAndReturnInternalRecordId("id-2", A.Dummy<MyObject>(), existingRecordStrategy: ExistingRecordStrategy.ThrowIfFoundById);
+
+            // Assert
+            actualException.AsTest().Must().BeOfType<InvalidOperationException>();
+            stream.GetAllRecordsById(id).Select(_ => _.InternalRecordId).ToList().AsTest().Must().BeSequenceEqualTo(new[] { 1L });
+            actualOtherIdInternalRecordId.AsTest().Must().BeEqualTo((long?)2);
+        }
+
+        [Fact]
+        public static void PutWithId_TId_TObject___Should_throw_InvalidOperationException_and_not_write_when_a_record_has_the_id_and_object_type___When_ExistingRecordStrategy_is_ThrowIfFoundByIdAndType()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var id = "id-1";
+
+            stream.PutWithId(id, A.Dummy<NamedResourceLocator>());
+
+            // Act
+            var actualException = Record.Exception(() => stream.PutWithId(id, A.Dummy<NamedResourceLocator>(), existingRecordStrategy: ExistingRecordStrategy.ThrowIfFoundByIdAndType));
+            var actualOtherTypeInternalRecordId = stream.PutWithIdAndReturnInternalRecordId(id, A.Dummy<MyObject>(), existingRecordStrategy: ExistingRecordStrategy.ThrowIfFoundByIdAndType);
+
+            // Assert
+            actualException.AsTest().Must().BeOfType<InvalidOperationException>();
+            actualOtherTypeInternalRecordId.AsTest().Must().BeEqualTo((long?)2);
+            stream.GetAllRecordsById(id).Select(_ => _.InternalRecordId).ToList().AsTest().Must().BeSequenceEqualTo(new[] { 1L, 2L });
+        }
+
+        [Fact]
+        public static void PutWithId_TId_TObject___Should_throw_InvalidOperationException_and_not_write_when_a_record_has_the_id_and_object_type_and_content___When_ExistingRecordStrategy_is_ThrowIfFoundByIdAndTypeAndContent()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var id = "id-1";
+            var objectToPut = A.Dummy<NamedResourceLocator>();
+
+            stream.PutWithId(id, objectToPut);
+
+            // Act
+            var actualException = Record.Exception(() => stream.PutWithId(id, objectToPut, existingRecordStrategy: ExistingRecordStrategy.ThrowIfFoundByIdAndTypeAndContent));
+            var actualOtherContentInternalRecordId = stream.PutWithIdAndReturnInternalRecordId(id, A.Dummy<NamedResourceLocator>(), existingRecordStrategy: ExistingRecordStrategy.ThrowIfFoundByIdAndTypeAndContent);
+
+            // Assert
+            actualException.AsTest().Must().BeOfType<InvalidOperationException>();
+            actualOtherContentInternalRecordId.AsTest().Must().BeEqualTo((long?)2);
+            stream.GetAllRecordsById(id).Select(_ => _.InternalRecordId).ToList().AsTest().Must().BeSequenceEqualTo(new[] { 1L, 2L });
+        }
+
+        [Fact]
+        public static void PutWithId_TId_TObject___Should_not_write_and_return_null_when_any_record_has_the_id___When_ExistingRecordStrategy_is_DoNotWriteIfFoundById()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var id = "id-1";
+
+            stream.PutWithId(id, A.Dummy<NamedResourceLocator>());
+
+            // Act
+            var actualSameIdInternalRecordId = stream.PutWithIdAndReturnInternalRecordId(id, A.Dummy<MyObject>(), existingRecordStrategy: ExistingRecordStrategy.DoNotWriteIfFoundById);
+            var actualOtherIdInternalRecordId = stream.PutWithIdAndReturnInternalRecordId("id-2", A.Dummy<MyObject>(), existingRecordStrategy: ExistingRecordStrategy.DoNotWriteIfFoundById);
+
+            // Assert
+            actualSameIdInternalRecordId.AsTest().Must().BeNull();
+            stream.GetAllRecordsById(id).Select(_ => _.InternalRecordId).ToList().AsTest().Must().BeSequenceEqualTo(new[] { 1L });
+            actualOtherIdInternalRecordId.AsTest().Must().BeEqualTo((long?)2);
+        }
+
+        [Fact]
+        public static void PutWithId_TId_TObject___Should_not_write_and_return_null_when_a_record_has_the_id_and_object_type___When_ExistingRecordStrategy_is_DoNotWriteIfFoundByIdAndType()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var id = "id-1";
+
+            stream.PutWithId(id, A.Dummy<NamedResourceLocator>());
+
+            // Act
+            var actualSameTypeInternalRecordId = stream.PutWithIdAndReturnInternalRecordId(id, A.Dummy<NamedResourceLocator>(), existingRecordStrategy: ExistingRecordStrategy.DoNotWriteIfFoundByIdAndType);
+            var actualOtherTypeInternalRecordId = stream.PutWithIdAndReturnInternalRecordId(id, A.Dummy<MyObject>(), existingRecordStrategy: ExistingRecordStrategy.DoNotWriteIfFoundByIdAndType);
+
+            // Assert
+            actualSameTypeInternalRecordId.AsTest().Must().BeNull();
+            actualOtherTypeInternalRecordId.AsTest().Must().BeEqualTo((long?)2);
+            stream.GetAllRecordsById(id).Select(_ => _.InternalRecordId).ToList().AsTest().Must().BeSequenceEqualTo(new[] { 1L, 2L });
+        }
+
+        [Fact]
+        public static void PutWithId_TId_TObject___Should_not_write_and_return_null_when_a_record_has_the_id_and_object_type_and_content___When_ExistingRecordStrategy_is_DoNotWriteIfFoundByIdAndTypeAndContent()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var id = "id-1";
+            var objectToPut = A.Dummy<NamedResourceLocator>();
+
+            stream.PutWithId(id, objectToPut);
+
+            // Act
+            var actualSameContentInternalRecordId = stream.PutWithIdAndReturnInternalRecordId(id, objectToPut, existingRecordStrategy: ExistingRecordStrategy.DoNotWriteIfFoundByIdAndTypeAndContent);
+            var actualOtherContentInternalRecordId = stream.PutWithIdAndReturnInternalRecordId(id, A.Dummy<NamedResourceLocator>(), existingRecordStrategy: ExistingRecordStrategy.DoNotWriteIfFoundByIdAndTypeAndContent);
+
+            // Assert
+            actualSameContentInternalRecordId.AsTest().Must().BeNull();
+            actualOtherContentInternalRecordId.AsTest().Must().BeEqualTo((long?)2);
+            stream.GetAllRecordsById(id).Select(_ => _.InternalRecordId).ToList().AsTest().Must().BeSequenceEqualTo(new[] { 1L, 2L });
+        }
+
+        [Fact]
+        public static void PutWithId_TId_TObject___Should_prune_all_existing_records_having_the_id___When_ExistingRecordStrategy_is_PruneIfFoundById_and_RecordRetentionCount_is_0()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var id = "id-1";
+
+            stream.PutWithId(id, A.Dummy<NamedResourceLocator>());
+            stream.PutWithId(id, A.Dummy<MyObject>());
+            stream.PutWithId("id-2", A.Dummy<NamedResourceLocator>());
+
+            // Act
+            var actualInternalRecordId = stream.PutWithIdAndReturnInternalRecordId(id, A.Dummy<NamedResourceLocator>(), existingRecordStrategy: ExistingRecordStrategy.PruneIfFoundById, recordRetentionCount: 0);
+
+            // Assert
+            actualInternalRecordId.AsTest().Must().BeEqualTo((long?)4);
+            stream.GetAllRecordsById(id).Select(_ => _.InternalRecordId).ToList().AsTest().Must().BeSequenceEqualTo(new[] { 4L });
+            stream.GetAllRecordsById("id-2").Select(_ => _.InternalRecordId).ToList().AsTest().Must().BeSequenceEqualTo(new[] { 3L });
+        }
+
+        [Fact]
+        public static void PutWithId_TId_TObject___Should_prune_only_existing_records_having_the_id_and_object_type___When_ExistingRecordStrategy_is_PruneIfFoundByIdAndType_and_RecordRetentionCount_is_0()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var id = "id-1";
+
+            stream.PutWithId(id, A.Dummy<NamedResourceLocator>());
+            stream.PutWithId(id, A.Dummy<MyObject>());
+            stream.PutWithId(id, A.Dummy<NamedResourceLocator>());
+
+            // Act
+            stream.PutWithId(id, A.Dummy<NamedResourceLocator>(), existingRecordStrategy: ExistingRecordStrategy.PruneIfFoundByIdAndType, recordRetentionCount: 0);
+
+            // Assert
+            stream.GetAllRecordsById(id).Select(_ => _.InternalRecordId).ToList().AsTest().Must().BeSequenceEqualTo(new[] { 2L, 4L });
+        }
+
+        [Fact]
+        public static void PutWithId_TId_TObject___Should_retain_only_the_record_being_put___When_ExistingRecordStrategy_is_PruneIfFoundById_and_RecordRetentionCount_is_1()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var id = "id-1";
+
+            stream.PutWithId(id, A.Dummy<NamedResourceLocator>());
+            stream.PutWithId(id, A.Dummy<NamedResourceLocator>());
+
+            // Act
+            var actualInternalRecordId = stream.PutWithIdAndReturnInternalRecordId(id, A.Dummy<NamedResourceLocator>(), existingRecordStrategy: ExistingRecordStrategy.PruneIfFoundById, recordRetentionCount: 1);
+
+            // Assert
+            actualInternalRecordId.AsTest().Must().BeEqualTo((long?)3);
+            stream.GetAllRecordsById(id).Select(_ => _.InternalRecordId).ToList().AsTest().Must().BeSequenceEqualTo(new[] { 3L });
+        }
+
+        [Fact]
+        public static void PutWithId_TId_TObject___Should_retain_RecordRetentionCount_records_in_total_including_the_record_being_put_by_pruning_the_oldest_existing_records_having_the_id___When_ExistingRecordStrategy_is_PruneIfFoundById_and_there_are_more_existing_records_than_RecordRetentionCount()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var id = "id-1";
+
+            for (var x = 0; x < 5; x++)
+            {
+                stream.PutWithId(id, A.Dummy<NamedResourceLocator>());
+            }
+
+            stream.PutWithId("id-2", A.Dummy<NamedResourceLocator>());
+
+            // Act
+            var actualInternalRecordId = stream.PutWithIdAndReturnInternalRecordId(id, A.Dummy<NamedResourceLocator>(), existingRecordStrategy: ExistingRecordStrategy.PruneIfFoundById, recordRetentionCount: 3);
+
+            // Assert
+            actualInternalRecordId.AsTest().Must().BeEqualTo((long?)7);
+            stream.GetAllRecordsById(id).Select(_ => _.InternalRecordId).ToList().AsTest().Must().BeSequenceEqualTo(new[] { 4L, 5L, 7L });
+            stream.GetAllRecordsById("id-2").Select(_ => _.InternalRecordId).ToList().AsTest().Must().BeSequenceEqualTo(new[] { 6L });
+        }
+
+        [Fact]
+        public static void PutWithId_TId_TObject___Should_not_prune_any_records___When_ExistingRecordStrategy_is_PruneIfFoundById_and_the_number_of_existing_records_is_one_less_than_RecordRetentionCount()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var id = "id-1";
+
+            stream.PutWithId(id, A.Dummy<NamedResourceLocator>());
+            stream.PutWithId(id, A.Dummy<NamedResourceLocator>());
+
+            // Act
+            stream.PutWithId(id, A.Dummy<NamedResourceLocator>(), existingRecordStrategy: ExistingRecordStrategy.PruneIfFoundById, recordRetentionCount: 3);
+
+            // Assert
+            stream.GetAllRecordsById(id).Select(_ => _.InternalRecordId).ToList().AsTest().Must().BeSequenceEqualTo(new[] { 1L, 2L, 3L });
+        }
+
+        [Fact]
+        public static void PutWithId_TId_TObject___Should_retain_RecordRetentionCount_records_having_the_id_and_object_type_in_total_including_the_record_being_put_and_not_prune_records_of_other_types___When_ExistingRecordStrategy_is_PruneIfFoundByIdAndType()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var id = "id-1";
+
+            stream.PutWithId(id, A.Dummy<NamedResourceLocator>());
+            stream.PutWithId(id, A.Dummy<MyObject>());
+            stream.PutWithId(id, A.Dummy<NamedResourceLocator>());
+            stream.PutWithId(id, A.Dummy<NamedResourceLocator>());
+
+            // Act
+            stream.PutWithId(id, A.Dummy<NamedResourceLocator>(), existingRecordStrategy: ExistingRecordStrategy.PruneIfFoundByIdAndType, recordRetentionCount: 2);
+
+            // Assert
+            stream.GetAllRecordsById(id).Select(_ => _.InternalRecordId).ToList().AsTest().Must().BeSequenceEqualTo(new[] { 2L, 4L, 5L });
+        }
+
+        [Fact]
+        public static void PutWithId_TId_TObject___Should_remove_handling_history_of_pruned_records_and_keep_handling_history_of_other_records___When_ExistingRecordStrategy_is_PruneIfFoundById()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var concern = "test-concern";
+
+            stream.PutWithId("id-1", A.Dummy<NamedResourceLocator>());
+            stream.PutWithId("id-2", A.Dummy<NamedResourceLocator>());
+
+            TryHandle(stream, concern);
+            TryHandle(stream, concern);
+
+            // Act
+            stream.PutWithId("id-1", A.Dummy<NamedResourceLocator>(), existingRecordStrategy: ExistingRecordStrategy.PruneIfFoundById, recordRetentionCount: 1);
+
+            // Assert
+            stream.Execute(new StandardGetHandlingHistoryOp(1, concern)).AsTest().Must().BeEmptyEnumerable();
+            stream.Execute(new StandardGetHandlingHistoryOp(2, concern)).AsTest().Must().NotBeEmptyEnumerable();
+        }
+
+        private static TryHandleRecordResult TryHandle(
+            IStandardStream stream,
+            string concern)
+        {
+            var result = stream.Execute(new StandardTryHandleRecordOp(concern, new RecordFilter()));
+
+            return result;
+        }
+
+        private static HandlingStatus GetHandlingStatus(
+            IStandardStream stream,
+            string concern,
+            long internalRecordId)
+        {
+            var statuses = stream.Execute(
+                new StandardGetHandlingStatusOp(
+                    concern,
+                    new RecordFilter(internalRecordIds: new[] { internalRecordId }),
+                    new HandlingFilter()));
+
+            var result = statuses[internalRecordId];
+
+            return result;
+        }
+
         private static StreamRecordMetadata<string> GetMetadata(
-            MemoryStandardStream stream,
+            IReadOnlyStream stream,
             string id,
             long internalRecordId)
         {
@@ -1396,14 +2967,22 @@ namespace Naos.Database.Domain.Test.MemoryStream
             return result;
         }
 
-        private static MemoryStandardStream BuildCreatedStream()
+        /// <summary>
+        /// Builds a created stream with a single locator.
+        /// </summary>
+        /// <param name="defaultSerializationFormat">
+        /// OPTIONAL serialization format.  DEFAULT is <see cref="SerializationFormat.String"/>.
+        /// Tests that depend on the format should specify it explicitly, because the SQL version of this method defaults to <see cref="SerializationFormat.Binary"/>.
+        /// </param>
+        private static MemoryStandardStream BuildCreatedStream(
+            SerializationFormat defaultSerializationFormat = SerializationFormat.String)
         {
             var configurationTypeRepresentation = typeof(StreamTestSerializationConfiguration).ToRepresentation();
 
             var result = new MemoryStandardStream(
                 "test-stream-name",
                 new SerializerRepresentation(SerializationKind.Json, configurationTypeRepresentation),
-                SerializationFormat.String,
+                defaultSerializationFormat,
                 new JsonSerializerFactory());
 
             return result;

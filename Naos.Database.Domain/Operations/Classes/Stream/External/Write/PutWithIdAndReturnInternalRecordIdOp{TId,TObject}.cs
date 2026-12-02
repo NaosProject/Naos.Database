@@ -27,7 +27,7 @@ namespace Naos.Database.Domain
         /// <param name="objectToPut">The object to put.</param>
         /// <param name="tags">OPTIONAL tags to put with the record.  DEFAULT is no tags.</param>
         /// <param name="existingRecordStrategy">OPTIONAL strategy to use when an existing record is encountered while writing.  DEFAULT is to put a new record regardless of any existing records.</param>
-        /// <param name="recordRetentionCount">OPTIONAL number of existing records to retain if <paramref name="existingRecordStrategy"/> is set to prune.  DEFAULT is n/a.</param>
+        /// <param name="recordRetentionCount">OPTIONAL total number of records to retain (including the record being put) if <paramref name="existingRecordStrategy"/> is set to prune; the oldest matching records are pruned.  A value of 0 behaves like 1 (only the record being put is retained).  DEFAULT is n/a.</param>
         /// <param name="versionMatchStrategy">OPTIONAL strategy to use to filter on the version of the queried types that are applicable to this operation (e.g. object type, object's identifier type) when looking for existing records.  DEFAULT is no filter (any version is acceptable).</param>
         /// <param name="typeSelectionStrategy">OPTIONAL strategy that specifies how the object's type is determined.  DEFAULT is to use the object's runtime type and throw if the object is null.</param>
         public PutWithIdAndReturnInternalRecordIdOp(
@@ -80,7 +80,7 @@ namespace Naos.Database.Domain
         public ExistingRecordStrategy ExistingRecordStrategy { get; private set; }
 
         /// <summary>
-        /// Gets the number of existing records to retain if <see cref="ExistingRecordStrategy"/> is set to prune.
+        /// Gets the total number of records to retain (including the record being put) if <see cref="ExistingRecordStrategy"/> is set to prune; the oldest matching records are pruned.  A value of 0 behaves like 1 (only the record being put is retained).
         /// </summary>
         public int? RecordRetentionCount { get; private set; }
 

@@ -14,7 +14,10 @@ namespace Naos.Database.Domain
     public static partial class ReadOnlyStreamExtensions
     {
         /// <summary>
-        /// Put an object into a stream.
+        /// Put the object and return its internal record identifier from the storage medium
+        /// or null if the specified strategy for dealing with an existing record prevents the object from being written.
+        /// NOTE: this is only unique locally and sequential in the context of the medium itself and should generally not be used.
+        /// There are occasions where this can make sense, i.e. auditing the local identifier that was received when queueing work.
         /// </summary>
         /// <typeparam name="TId">The type of the identifier of the object.</typeparam>
         /// <typeparam name="TObject">The type of the object.</typeparam>
@@ -46,7 +49,10 @@ namespace Naos.Database.Domain
         }
 
         /// <summary>
-        /// /// Put an object into a stream.
+        /// Put the object and return its internal record identifier from the storage medium
+        /// or null if the specified strategy for dealing with an existing record prevents the object from being written.
+        /// NOTE: this is only unique locally and sequential in the context of the medium itself and should generally not be used.
+        /// There are occasions where this can make sense, i.e. auditing the local identifier that was received when queueing work.
         /// </summary>
         /// <typeparam name="TId">The type of the identifier of the object.</typeparam>
         /// <typeparam name="TObject">The type of the object.</typeparam>
@@ -78,7 +84,10 @@ namespace Naos.Database.Domain
         }
 
         /// <summary>
-        /// Put an object into a stream.
+        /// Put the object and return its internal record identifier from the storage medium
+        /// or null if the specified strategy for dealing with an existing record prevents the object from being written.
+        /// NOTE: this is only unique locally and sequential in the context of the medium itself and should generally not be used.
+        /// There are occasions where this can make sense, i.e. auditing the local identifier that was received when queueing work.
         /// </summary>
         /// <typeparam name="TId">The type of the identifier of the object.</typeparam>
         /// <typeparam name="TObject">The type of the object.</typeparam>
@@ -109,7 +118,10 @@ namespace Naos.Database.Domain
         }
 
         /// <summary>
-        /// /// Put an object into a stream.
+        /// Put the object and return its internal record identifier from the storage medium
+        /// or null if the specified strategy for dealing with an existing record prevents the object from being written.
+        /// NOTE: this is only unique locally and sequential in the context of the medium itself and should generally not be used.
+        /// There are occasions where this can make sense, i.e. auditing the local identifier that was received when queueing work.
         /// </summary>
         /// <typeparam name="TId">The type of the identifier of the object.</typeparam>
         /// <typeparam name="TObject">The type of the object.</typeparam>
@@ -140,7 +152,10 @@ namespace Naos.Database.Domain
         }
 
         /// <summary>
-        /// Put an object into a stream.
+        /// Put the object and return its internal record identifier from the storage medium
+        /// or null if the specified strategy for dealing with an existing record prevents the object from being written.
+        /// NOTE: this is only unique locally and sequential in the context of the medium itself and should generally not be used.
+        /// There are occasions where this can make sense, i.e. auditing the local identifier that was received when queueing work.
         /// </summary>
         /// <typeparam name="TId">The type of the identifier of the object.</typeparam>
         /// <typeparam name="TObject">The type of the object.</typeparam>
@@ -171,7 +186,10 @@ namespace Naos.Database.Domain
         }
 
         /// <summary>
-        /// /// Put an object into a stream.
+        /// Put the object and return its internal record identifier from the storage medium
+        /// or null if the specified strategy for dealing with an existing record prevents the object from being written.
+        /// NOTE: this is only unique locally and sequential in the context of the medium itself and should generally not be used.
+        /// There are occasions where this can make sense, i.e. auditing the local identifier that was received when queueing work.
         /// </summary>
         /// <typeparam name="TId">The type of the identifier of the object.</typeparam>
         /// <typeparam name="TObject">The type of the object.</typeparam>
@@ -202,7 +220,10 @@ namespace Naos.Database.Domain
         }
 
         /// <summary>
-        /// Put an object into a stream.
+        /// Put the object and return its internal record identifier from the storage medium
+        /// or null if the specified strategy for dealing with an existing record prevents the object from being written.
+        /// NOTE: this is only unique locally and sequential in the context of the medium itself and should generally not be used.
+        /// There are occasions where this can make sense, i.e. auditing the local identifier that was received when queueing work.
         /// </summary>
         /// <typeparam name="TId">The type of the identifier of the object.</typeparam>
         /// <typeparam name="TObject">The type of the object.</typeparam>
@@ -233,7 +254,10 @@ namespace Naos.Database.Domain
         }
 
         /// <summary>
-        /// /// Put an object into a stream.
+        /// Put the object and return its internal record identifier from the storage medium
+        /// or null if the specified strategy for dealing with an existing record prevents the object from being written.
+        /// NOTE: this is only unique locally and sequential in the context of the medium itself and should generally not be used.
+        /// There are occasions where this can make sense, i.e. auditing the local identifier that was received when queueing work.
         /// </summary>
         /// <typeparam name="TId">The type of the identifier of the object.</typeparam>
         /// <typeparam name="TObject">The type of the object.</typeparam>

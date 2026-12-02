@@ -15,7 +15,7 @@ namespace Naos.Database.Domain
     public static partial class ReadOnlyStreamExtensions
     {
         /// <summary>
-        /// Gets the most recent object with the specified identifier.
+        /// Gets the most recent object with a specified identifier.
         /// </summary>
         /// <typeparam name="TId">The type of the identifier of the object.</typeparam>
         /// <typeparam name="TObject">The type of the object.</typeparam>
@@ -45,7 +45,7 @@ namespace Naos.Database.Domain
         }
 
         /// <summary>
-        /// Gets the most recent object with the specified identifier.
+        /// Gets the most recent object with a specified identifier.
         /// </summary>
         /// <typeparam name="TId">The type of the identifier of the object.</typeparam>
         /// <typeparam name="TObject">The type of the object.</typeparam>
@@ -75,7 +75,7 @@ namespace Naos.Database.Domain
         }
 
         /// <summary>
-        /// Gets the most recent object with the specified identifier.
+        /// Gets the most recent object with a specified identifier.
         /// </summary>
         /// <typeparam name="TId">The type of the identifier of the object.</typeparam>
         /// <typeparam name="TObject">The type of the object.</typeparam>
@@ -104,7 +104,7 @@ namespace Naos.Database.Domain
         }
 
         /// <summary>
-        /// Gets the most recent object with the specified identifier.
+        /// Gets the most recent object with a specified identifier.
         /// </summary>
         /// <typeparam name="TId">The type of the identifier of the object.</typeparam>
         /// <typeparam name="TObject">The type of the object.</typeparam>
@@ -133,7 +133,7 @@ namespace Naos.Database.Domain
         }
 
         /// <summary>
-        /// Gets the most recent object with the specified identifier.
+        /// Gets the most recent object with a specified identifier.
         /// </summary>
         /// <typeparam name="TId">The type of the identifier of the object.</typeparam>
         /// <typeparam name="TObject">The type of the object.</typeparam>
@@ -162,7 +162,7 @@ namespace Naos.Database.Domain
         }
 
         /// <summary>
-        /// Gets the most recent object with the specified identifier.
+        /// Gets the most recent object with a specified identifier.
         /// </summary>
         /// <typeparam name="TId">The type of the identifier of the object.</typeparam>
         /// <typeparam name="TObject">The type of the object.</typeparam>
@@ -191,7 +191,7 @@ namespace Naos.Database.Domain
         }
 
         /// <summary>
-        /// Gets the most recent object with the specified identifier.
+        /// Gets the most recent object with a specified identifier.
         /// </summary>
         /// <typeparam name="TId">The type of the identifier of the object.</typeparam>
         /// <typeparam name="TObject">The type of the object.</typeparam>
@@ -220,7 +220,7 @@ namespace Naos.Database.Domain
         }
 
         /// <summary>
-        /// Gets the most recent object with the specified identifier.
+        /// Gets the most recent object with a specified identifier.
         /// </summary>
         /// <typeparam name="TId">The type of the identifier of the object.</typeparam>
         /// <typeparam name="TObject">The type of the object.</typeparam>

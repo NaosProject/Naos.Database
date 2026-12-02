@@ -15,7 +15,7 @@ namespace Naos.Database.Domain
     public static partial class ReadOnlyStreamExtensions
     {
         /// <summary>
-        /// Gets the latest record metadata with the specified identifier.
+        /// Gets the most recent record metadata with the specified identifier.
         /// </summary>
         /// <typeparam name="TId">The type of the identifier of the object.</typeparam>
         /// <param name="stream">The stream.</param>
@@ -46,7 +46,7 @@ namespace Naos.Database.Domain
         }
 
         /// <summary>
-        /// Gets the latest record metadata with the specified identifier.
+        /// Gets the most recent record metadata with the specified identifier.
         /// </summary>
         /// <typeparam name="TId">The type of the identifier of the object.</typeparam>
         /// <param name="stream">The stream.</param>
@@ -77,7 +77,7 @@ namespace Naos.Database.Domain
         }
 
         /// <summary>
-        /// Gets the latest record metadata with the specified identifier.
+        /// Gets the most recent record metadata with the specified identifier.
         /// </summary>
         /// <typeparam name="TId">The type of the identifier of the object.</typeparam>
         /// <param name="protocol">The protocol.</param>
@@ -107,7 +107,7 @@ namespace Naos.Database.Domain
         }
 
         /// <summary>
-        /// Gets the latest record metadata with the specified identifier.
+        /// Gets the most recent record metadata with the specified identifier.
         /// </summary>
         /// <typeparam name="TId">The type of the identifier of the object.</typeparam>
         /// <param name="protocol">The protocol.</param>
@@ -137,7 +137,7 @@ namespace Naos.Database.Domain
         }
 
         /// <summary>
-        /// Gets the latest record metadata with the specified identifier.
+        /// Gets the most recent record metadata with the specified identifier.
         /// </summary>
         /// <typeparam name="TId">The type of the identifier of the object.</typeparam>
         /// <param name="protocol">The protocol.</param>
@@ -167,7 +167,7 @@ namespace Naos.Database.Domain
         }
 
         /// <summary>
-        /// Gets the latest record metadata with the specified identifier.
+        /// Gets the most recent record metadata with the specified identifier.
         /// </summary>
         /// <typeparam name="TId">The type of the identifier of the object.</typeparam>
         /// <param name="protocol">The protocol.</param>
@@ -197,7 +197,7 @@ namespace Naos.Database.Domain
         }
 
         /// <summary>
-        /// Gets the latest record metadata with the specified identifier.
+        /// Gets the most recent record metadata with the specified identifier.
         /// </summary>
         /// <typeparam name="TId">The type of the identifier of the object.</typeparam>
         /// <param name="protocol">The protocol.</param>
@@ -227,7 +227,7 @@ namespace Naos.Database.Domain
         }
 
         /// <summary>
-        /// Gets the latest record metadata with the specified identifier.
+        /// Gets the most recent record metadata with the specified identifier.
         /// </summary>
         /// <typeparam name="TId">The type of the identifier of the object.</typeparam>
         /// <param name="protocol">The protocol.</param>

@@ -11,7 +11,7 @@ namespace Naos.Database.Domain
     using OBeautifulCode.Type;
 
     /// <summary>
-    /// Put the object and return it's internal record identifier from the storage medium
+    /// Put the object and return its internal record identifier from the storage medium
     /// or null if the specified strategy for dealing with an existing record prevents the object from being written.
     /// NOTE: this is only unique locally and sequential in the context of the medium itself and should generally not be used.
     /// There are occasions where this can make sense, i.e. auditing the local identifier that was received when queueing work.

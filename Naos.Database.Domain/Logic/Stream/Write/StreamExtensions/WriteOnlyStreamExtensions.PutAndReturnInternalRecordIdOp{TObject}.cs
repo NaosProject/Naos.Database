@@ -16,6 +16,8 @@ namespace Naos.Database.Domain
         /// <summary>
         /// Put an object into a stream and return the internal identifier of the record
         /// or null if the specified strategy for dealing with an existing record prevents the object from being written.
+        /// NOTE: this is only unique locally and sequential in the context of the stream itself and should generally not be used.
+        /// There are occasions where this can make sense, i.e. auditing the local identifier that was received when queueing work.
         /// </summary>
         /// <typeparam name="TObject">The type of the object.</typeparam>
         /// <param name="stream">The stream.</param>
@@ -46,6 +48,8 @@ namespace Naos.Database.Domain
         /// <summary>
         /// Put an object into a stream and return the internal identifier of the record
         /// or null if the specified strategy for dealing with an existing record prevents the object from being written.
+        /// NOTE: this is only unique locally and sequential in the context of the stream itself and should generally not be used.
+        /// There are occasions where this can make sense, i.e. auditing the local identifier that was received when queueing work.
         /// </summary>
         /// <typeparam name="TObject">The type of the object.</typeparam>
         /// <param name="stream">The stream.</param>
@@ -76,6 +80,8 @@ namespace Naos.Database.Domain
         /// <summary>
         /// Put an object into a stream and return the internal identifier of the record
         /// or null if the specified strategy for dealing with an existing record prevents the object from being written.
+        /// NOTE: this is only unique locally and sequential in the context of the stream itself and should generally not be used.
+        /// There are occasions where this can make sense, i.e. auditing the local identifier that was received when queueing work.
         /// </summary>
         /// <typeparam name="TObject">The type of the object.</typeparam>
         /// <param name="protocol">The protocol.</param>
@@ -105,6 +111,8 @@ namespace Naos.Database.Domain
         /// <summary>
         /// Put an object into a stream and return the internal identifier of the record
         /// or null if the specified strategy for dealing with an existing record prevents the object from being written.
+        /// NOTE: this is only unique locally and sequential in the context of the stream itself and should generally not be used.
+        /// There are occasions where this can make sense, i.e. auditing the local identifier that was received when queueing work.
         /// </summary>
         /// <typeparam name="TObject">The type of the object.</typeparam>
         /// <param name="protocol">The protocol.</param>
@@ -134,6 +142,8 @@ namespace Naos.Database.Domain
         /// <summary>
         /// Put an object into a stream and return the internal identifier of the record
         /// or null if the specified strategy for dealing with an existing record prevents the object from being written.
+        /// NOTE: this is only unique locally and sequential in the context of the stream itself and should generally not be used.
+        /// There are occasions where this can make sense, i.e. auditing the local identifier that was received when queueing work.
         /// </summary>
         /// <typeparam name="TObject">The type of the object.</typeparam>
         /// <param name="protocol">The protocol.</param>
@@ -163,6 +173,8 @@ namespace Naos.Database.Domain
         /// <summary>
         /// Put an object into a stream and return the internal identifier of the record
         /// or null if the specified strategy for dealing with an existing record prevents the object from being written.
+        /// NOTE: this is only unique locally and sequential in the context of the stream itself and should generally not be used.
+        /// There are occasions where this can make sense, i.e. auditing the local identifier that was received when queueing work.
         /// </summary>
         /// <typeparam name="TObject">The type of the object.</typeparam>
         /// <param name="protocol">The protocol.</param>
@@ -192,6 +204,8 @@ namespace Naos.Database.Domain
         /// <summary>
         /// Put an object into a stream and return the internal identifier of the record
         /// or null if the specified strategy for dealing with an existing record prevents the object from being written.
+        /// NOTE: this is only unique locally and sequential in the context of the stream itself and should generally not be used.
+        /// There are occasions where this can make sense, i.e. auditing the local identifier that was received when queueing work.
         /// </summary>
         /// <typeparam name="TObject">The type of the object.</typeparam>
         /// <param name="protocol">The protocol.</param>
@@ -221,6 +235,8 @@ namespace Naos.Database.Domain
         /// <summary>
         /// Put an object into a stream and return the internal identifier of the record
         /// or null if the specified strategy for dealing with an existing record prevents the object from being written.
+        /// NOTE: this is only unique locally and sequential in the context of the stream itself and should generally not be used.
+        /// There are occasions where this can make sense, i.e. auditing the local identifier that was received when queueing work.
         /// </summary>
         /// <typeparam name="TObject">The type of the object.</typeparam>
         /// <param name="protocol">The protocol.</param>

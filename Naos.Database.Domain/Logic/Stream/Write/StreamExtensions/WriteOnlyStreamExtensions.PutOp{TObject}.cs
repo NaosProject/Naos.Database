@@ -14,7 +14,7 @@ namespace Naos.Database.Domain
     public static partial class ReadOnlyStreamExtensions
     {
         /// <summary>
-        /// /// Put an object into a stream.
+        /// Put an object into a stream.
         /// </summary>
         /// <typeparam name="TObject">The type of the object.</typeparam>
         /// <param name="stream">The stream.</param>
@@ -41,7 +41,7 @@ namespace Naos.Database.Domain
         }
 
         /// <summary>
-        /// /// Put an object into a stream.
+        /// Put an object into a stream.
         /// </summary>
         /// <typeparam name="TObject">The type of the object.</typeparam>
         /// <param name="stream">The stream.</param>
@@ -69,7 +69,7 @@ namespace Naos.Database.Domain
         }
 
         /// <summary>
-        /// /// Put an object into a stream.
+        /// Put an object into a stream.
         /// </summary>
         /// <typeparam name="TObject">The type of the object.</typeparam>
         /// <param name="protocol">The protocol.</param>
@@ -95,7 +95,7 @@ namespace Naos.Database.Domain
         }
 
         /// <summary>
-        /// /// Put an object into a stream.
+        /// Put an object into a stream.
         /// </summary>
         /// <typeparam name="TObject">The type of the object.</typeparam>
         /// <param name="protocol">The protocol.</param>
@@ -122,7 +122,7 @@ namespace Naos.Database.Domain
         }
 
         /// <summary>
-        /// /// Put an object into a stream.
+        /// Put an object into a stream.
         /// </summary>
         /// <typeparam name="TObject">The type of the object.</typeparam>
         /// <param name="protocol">The protocol.</param>
@@ -148,7 +148,7 @@ namespace Naos.Database.Domain
         }
 
         /// <summary>
-        /// /// Put an object into a stream.
+        /// Put an object into a stream.
         /// </summary>
         /// <typeparam name="TObject">The type of the object.</typeparam>
         /// <param name="protocol">The protocol.</param>
@@ -175,7 +175,7 @@ namespace Naos.Database.Domain
         }
 
         /// <summary>
-        /// /// Put an object into a stream.
+        /// Put an object into a stream.
         /// </summary>
         /// <typeparam name="TObject">The type of the object.</typeparam>
         /// <param name="protocol">The protocol.</param>
@@ -201,7 +201,7 @@ namespace Naos.Database.Domain
         }
 
         /// <summary>
-        /// /// Put an object into a stream.
+        /// Put an object into a stream.
         /// </summary>
         /// <typeparam name="TObject">The type of the object.</typeparam>
         /// <param name="protocol">The protocol.</param>

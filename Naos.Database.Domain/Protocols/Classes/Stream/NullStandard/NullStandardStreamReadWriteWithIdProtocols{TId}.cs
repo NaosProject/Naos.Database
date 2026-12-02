@@ -167,7 +167,7 @@ namespace Naos.Database.Domain
 
         /// <inheritdoc />
         public IReadOnlyList<StreamRecordMetadata<TId>> Execute(
-            GetLatestRecordsMetadataOp<TId> operation)
+            GetLatestRecordsMetadataByIdOp<TId> operation)
         {
             // ReSharper disable once CollectionNeverUpdated.Local
             var result = new List<StreamRecordMetadata<TId>>();
@@ -177,7 +177,7 @@ namespace Naos.Database.Domain
 
         /// <inheritdoc />
         public async Task<IReadOnlyList<StreamRecordMetadata<TId>>> ExecuteAsync(
-            GetLatestRecordsMetadataOp<TId> operation)
+            GetLatestRecordsMetadataByIdOp<TId> operation)
         {
             var syncResult = this.Execute(operation);
             var result = await Task.FromResult(syncResult);

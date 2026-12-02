@@ -96,7 +96,7 @@ namespace Naos.Database.Domain.Test.MemoryStream
         }
 
         [Fact]
-        public static void GetLatestRecordsMetadata_TId___Should_throw_NotSupportedException_unless_OrderRecordsBy_is_Random___When_stream_has_multiple_locators()
+        public static void GetLatestRecordsMetadataById_TId___Should_throw_NotSupportedException_unless_OrderRecordsBy_is_Random___When_stream_has_multiple_locators()
         {
             // Arrange
             var stream = BuildCreatedStreamWithTwoLocators();
@@ -107,9 +107,9 @@ namespace Naos.Database.Domain.Test.MemoryStream
             var protocols = stream.GetStreamReadingWithIdProtocols<string>();
 
             // Act
-            var actualAscending = Record.Exception(() => protocols.Execute(new GetLatestRecordsMetadataOp<string>()));
-            var actualDescending = Record.Exception(() => protocols.Execute(new GetLatestRecordsMetadataOp<string>(orderRecordsBy: OrderRecordsBy.InternalRecordIdDescending)));
-            var actualRandom = protocols.Execute(new GetLatestRecordsMetadataOp<string>(orderRecordsBy: OrderRecordsBy.Random));
+            var actualAscending = Record.Exception(() => protocols.Execute(new GetLatestRecordsMetadataByIdOp<string>()));
+            var actualDescending = Record.Exception(() => protocols.Execute(new GetLatestRecordsMetadataByIdOp<string>(orderRecordsBy: OrderRecordsBy.InternalRecordIdDescending)));
+            var actualRandom = protocols.Execute(new GetLatestRecordsMetadataByIdOp<string>(orderRecordsBy: OrderRecordsBy.Random));
 
             // Assert
             actualAscending.AsTest().Must().BeOfType<NotSupportedException>();
@@ -118,7 +118,7 @@ namespace Naos.Database.Domain.Test.MemoryStream
         }
 
         [Fact]
-        public static void GetLatestRecordsMetadata_TId_TObject___Should_throw_NotSupportedException_unless_OrderRecordsBy_is_Random___When_stream_has_multiple_locators()
+        public static void GetLatestRecordsMetadataById_TId_TObject___Should_throw_NotSupportedException_unless_OrderRecordsBy_is_Random___When_stream_has_multiple_locators()
         {
             // Arrange
             var stream = BuildCreatedStreamWithTwoLocators();
@@ -127,14 +127,59 @@ namespace Naos.Database.Domain.Test.MemoryStream
             stream.PutWithId(Locator2Id("a"), A.Dummy<NamedResourceLocator>());
 
             // Act
-            var actualAscending = Record.Exception(() => stream.GetLatestRecordsMetadata<string, NamedResourceLocator>());
-            var actualDescending = Record.Exception(() => stream.GetLatestRecordsMetadata<string, NamedResourceLocator>(orderRecordsBy: OrderRecordsBy.InternalRecordIdDescending));
-            var actualRandom = stream.GetLatestRecordsMetadata<string, NamedResourceLocator>(orderRecordsBy: OrderRecordsBy.Random);
+            var actualAscending = Record.Exception(() => stream.GetLatestRecordsMetadataById<string, NamedResourceLocator>());
+            var actualDescending = Record.Exception(() => stream.GetLatestRecordsMetadataById<string, NamedResourceLocator>(orderRecordsBy: OrderRecordsBy.InternalRecordIdDescending));
+            var actualRandom = stream.GetLatestRecordsMetadataById<string, NamedResourceLocator>(orderRecordsBy: OrderRecordsBy.Random);
 
             // Assert
             actualAscending.AsTest().Must().BeOfType<NotSupportedException>();
             actualDescending.AsTest().Must().BeOfType<NotSupportedException>();
             actualRandom.Select(_ => _.Id).ToList().AsTest().Must().BeUnorderedEqualTo(new[] { Locator1Id("a"), Locator2Id("a") });
+        }
+
+        [Fact]
+        public static void GetLatestRecordsMetadataById_TId___Should_throw_NotSupportedException_unless_OrderRecordsBy_is_Random___When_specified_ids_span_multiple_locators()
+        {
+            // Arrange
+            var stream = BuildCreatedStreamWithTwoLocators();
+
+            stream.PutWithId(Locator1Id("a"), A.Dummy<NamedResourceLocator>());
+            stream.PutWithId(Locator2Id("a"), A.Dummy<NamedResourceLocator>());
+
+            var idsSpanningLocators = new[] { Locator1Id("a"), Locator2Id("a") };
+
+            var protocols = stream.GetStreamReadingWithIdProtocols<string>();
+
+            // Act
+            var actualAscending = Record.Exception(() => protocols.Execute(new GetLatestRecordsMetadataByIdOp<string>(idsSpanningLocators)));
+            var actualRandom = protocols.Execute(new GetLatestRecordsMetadataByIdOp<string>(idsSpanningLocators, orderRecordsBy: OrderRecordsBy.Random));
+
+            // Assert
+            actualAscending.AsTest().Must().BeOfType<NotSupportedException>();
+            actualRandom.Select(_ => _.Id).ToList().AsTest().Must().BeUnorderedEqualTo(idsSpanningLocators);
+        }
+
+        [Fact]
+        public static void GetLatestRecordsMetadataById_TId___Should_return_metadata_in_specified_order___When_stream_has_multiple_locators_but_specified_ids_are_all_in_one_locator()
+        {
+            // Arrange
+            var stream = BuildCreatedStreamWithTwoLocators();
+
+            stream.PutWithId(Locator2Id("b"), A.Dummy<NamedResourceLocator>());
+            stream.PutWithId(Locator1Id("a"), A.Dummy<NamedResourceLocator>());
+            stream.PutWithId(Locator2Id("a"), A.Dummy<NamedResourceLocator>());
+
+            var idsInOneLocator = new[] { Locator2Id("a"), Locator2Id("b") };
+
+            var protocols = stream.GetStreamReadingWithIdProtocols<string>();
+
+            // Act
+            var actualAscending = protocols.Execute(new GetLatestRecordsMetadataByIdOp<string>(idsInOneLocator));
+            var actualDescending = protocols.Execute(new GetLatestRecordsMetadataByIdOp<string>(idsInOneLocator, orderRecordsBy: OrderRecordsBy.InternalRecordIdDescending));
+
+            // Assert
+            actualAscending.Select(_ => _.Id).ToList().AsTest().Must().BeSequenceEqualTo(new[] { Locator2Id("b"), Locator2Id("a") });
+            actualDescending.Select(_ => _.Id).ToList().AsTest().Must().BeSequenceEqualTo(new[] { Locator2Id("a"), Locator2Id("b") });
         }
 
         [Fact]

@@ -214,9 +214,9 @@ namespace Naos.Database.Domain
 
         /// <inheritdoc />
         public IReadOnlyList<StreamRecordMetadata<TId>> Execute(
-            GetLatestRecordsMetadataOp<TId, TObject> operation)
+            GetLatestRecordsMetadataByIdOp<TId, TObject> operation)
         {
-            var recording = new RecordedStreamOpExecution<GetLatestRecordsMetadataOp<TId, TObject>>(operation);
+            var recording = new RecordedStreamOpExecution<GetLatestRecordsMetadataByIdOp<TId, TObject>>(operation);
             this.recordingStandardStream.RecordStreamOpExecution(recording);
 
             var result = this.recordingStandardStream.BackingStream.GetStreamReadingWithIdProtocols<TId, TObject>().Execute(operation);
@@ -227,9 +227,9 @@ namespace Naos.Database.Domain
 
         /// <inheritdoc />
         public async Task<IReadOnlyList<StreamRecordMetadata<TId>>> ExecuteAsync(
-            GetLatestRecordsMetadataOp<TId, TObject> operation)
+            GetLatestRecordsMetadataByIdOp<TId, TObject> operation)
         {
-            var recording = new RecordedStreamOpExecution<GetLatestRecordsMetadataOp<TId, TObject>>(operation);
+            var recording = new RecordedStreamOpExecution<GetLatestRecordsMetadataByIdOp<TId, TObject>>(operation);
             this.recordingStandardStream.RecordStreamOpExecution(recording);
 
             var result = await this.recordingStandardStream.BackingStream.GetStreamReadingWithIdProtocols<TId, TObject>().ExecuteAsync(operation);

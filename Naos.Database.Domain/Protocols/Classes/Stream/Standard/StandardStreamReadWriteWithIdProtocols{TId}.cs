@@ -411,7 +411,7 @@ namespace Naos.Database.Domain
         /// <inheritdoc />
         [SuppressMessage("Microsoft.Maintainability", "CA1506:AvoidExcessiveClassCoupling", Justification = NaosSuppressBecause.CA1506_AvoidExcessiveClassCoupling_DisagreeWithAssessment)]
         public IReadOnlyList<StreamRecordMetadata<TId>> Execute(
-            GetLatestRecordsMetadataOp<TId> operation)
+            GetLatestRecordsMetadataByIdOp<TId> operation)
         {
             operation.MustForArg(nameof(operation)).NotBeNull();
 
@@ -421,16 +421,35 @@ namespace Naos.Database.Domain
                 ? RecordsToFilterSelectionStrategy.LatestById
                 : RecordsToFilterSelectionStrategy.LatestByIdAndObjectType;
 
+            // Map each locator to the ids to query in that locator (null means: all ids in that locator).
+            Dictionary<IResourceLocator, List<StringSerializedIdentifier>> locatorToIdsMap;
+
+            if ((operation.Ids != null) && operation.Ids.Any())
+            {
+                // See notes in StandardStreamReadWriteWithIdProtocols<TId, TObject>.Execute(GetLatestObjectsByIdOp<TId, TObject>)
+                // about grouping by resource locator.
+                locatorToIdsMap = operation.Ids
+                    .Select(_ => new { Id = _, Locator = this.locatorProtocols.Execute(new GetResourceLocatorByIdOp<TId>(_)) })
+                    .GroupBy(_ => _.Locator)
+                    .ToDictionary(
+                        _ => _.Key,
+                        _ => _.Select(i => this.stream.GetStringSerializedIdentifier(i.Id)).ToList());
+            }
+            else
+            {
+                locatorToIdsMap = this.stream.ResourceLocatorProtocols.Execute(new GetAllResourceLocatorsOp())
+                    .ToDictionary(_ => _, _ => (List<StringSerializedIdentifier>)null);
+            }
+
+            StandardStreamReadWriteProtocols.ThrowIfOrderRecordsByNotSupportedForLocatorCount(operation.OrderRecordsBy, locatorToIdsMap.Count);
+
             var records = new List<StreamRecord>();
 
-            var allLocators = this.stream.ResourceLocatorProtocols.Execute(new GetAllResourceLocatorsOp());
-
-            StandardStreamReadWriteProtocols.ThrowIfOrderRecordsByNotSupportedForLocatorCount(operation.OrderRecordsBy, allLocators.Count);
-
-            foreach (var locator in allLocators)
+            foreach (var locator in locatorToIdsMap.Keys)
             {
                 var internalRecordIdsOp = new StandardGetInternalRecordIdsOp(
                     new RecordFilter(
+                        ids: locatorToIdsMap[locator],
                         idTypes: new[] { typeof(TId).ToRepresentation() },
                         objectTypes: (operation.ObjectType == null)
                             ? null
@@ -486,7 +505,7 @@ namespace Naos.Database.Domain
 
         /// <inheritdoc />
         public async Task<IReadOnlyList<StreamRecordMetadata<TId>>> ExecuteAsync(
-            GetLatestRecordsMetadataOp<TId> operation)
+            GetLatestRecordsMetadataByIdOp<TId> operation)
         {
             var result = await Task.FromResult(this.Execute(operation));
 

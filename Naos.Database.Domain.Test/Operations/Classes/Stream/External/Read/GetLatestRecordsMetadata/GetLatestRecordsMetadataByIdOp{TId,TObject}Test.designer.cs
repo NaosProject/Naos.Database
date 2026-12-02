@@ -34,38 +34,60 @@ namespace Naos.Database.Domain.Test
 
     using static global::System.FormattableString;
 
-    public static partial class GetLatestRecordsMetadataOpTIdTest
+    public static partial class GetLatestRecordsMetadataByIdOpTIdTObjectTest
     {
-        private static readonly StringRepresentationTestScenarios<GetLatestRecordsMetadataOp<Version>> StringRepresentationTestScenarios = new StringRepresentationTestScenarios<GetLatestRecordsMetadataOp<Version>>()
+        private static readonly StringRepresentationTestScenarios<GetLatestRecordsMetadataByIdOp<Version, Version>> StringRepresentationTestScenarios = new StringRepresentationTestScenarios<GetLatestRecordsMetadataByIdOp<Version, Version>>()
             .AddScenario(() =>
-                new StringRepresentationTestScenario<GetLatestRecordsMetadataOp<Version>>
+                new StringRepresentationTestScenario<GetLatestRecordsMetadataByIdOp<Version, Version>>
                 {
                     Name = "Default Code Generated Scenario",
                     SystemUnderTestExpectedStringRepresentationFunc = () =>
                     {
-                        var systemUnderTest = A.Dummy<GetLatestRecordsMetadataOp<Version>>();
+                        var systemUnderTest = A.Dummy<GetLatestRecordsMetadataByIdOp<Version, Version>>();
 
-                        var result = new SystemUnderTestExpectedStringRepresentation<GetLatestRecordsMetadataOp<Version>>
+                        var result = new SystemUnderTestExpectedStringRepresentation<GetLatestRecordsMetadataByIdOp<Version, Version>>
                         {
                             SystemUnderTest = systemUnderTest,
-                            ExpectedStringRepresentation = Invariant($"Naos.Database.Domain.GetLatestRecordsMetadataOp<Version>: ObjectType = {systemUnderTest.ObjectType?.ToString() ?? "<null>"}, VersionMatchStrategy = {systemUnderTest.VersionMatchStrategy.ToString() ?? "<null>"}, TagsToMatch = {systemUnderTest.TagsToMatch?.ToString() ?? "<null>"}, TagMatchStrategy = {systemUnderTest.TagMatchStrategy.ToString() ?? "<null>"}, RecordNotFoundStrategy = {systemUnderTest.RecordNotFoundStrategy.ToString() ?? "<null>"}, OrderRecordsBy = {systemUnderTest.OrderRecordsBy.ToString() ?? "<null>"}, DeprecatedIdTypes = {systemUnderTest.DeprecatedIdTypes?.ToString() ?? "<null>"}."),
+                            ExpectedStringRepresentation = Invariant($"Naos.Database.Domain.GetLatestRecordsMetadataByIdOp<Version, Version>: Ids = {systemUnderTest.Ids?.ToString() ?? "<null>"}, VersionMatchStrategy = {systemUnderTest.VersionMatchStrategy.ToString() ?? "<null>"}, TagsToMatch = {systemUnderTest.TagsToMatch?.ToString() ?? "<null>"}, TagMatchStrategy = {systemUnderTest.TagMatchStrategy.ToString() ?? "<null>"}, RecordNotFoundStrategy = {systemUnderTest.RecordNotFoundStrategy.ToString() ?? "<null>"}, OrderRecordsBy = {systemUnderTest.OrderRecordsBy.ToString() ?? "<null>"}, DeprecatedIdTypes = {systemUnderTest.DeprecatedIdTypes?.ToString() ?? "<null>"}."),
                         };
 
                         return result;
                     },
                 });
 
-        private static readonly ConstructorArgumentValidationTestScenarios<GetLatestRecordsMetadataOp<Version>> ConstructorArgumentValidationTestScenarios = new ConstructorArgumentValidationTestScenarios<GetLatestRecordsMetadataOp<Version>>()
+        private static readonly ConstructorArgumentValidationTestScenarios<GetLatestRecordsMetadataByIdOp<Version, Version>> ConstructorArgumentValidationTestScenarios = new ConstructorArgumentValidationTestScenarios<GetLatestRecordsMetadataByIdOp<Version, Version>>()
             .AddScenario(() =>
-                new ConstructorArgumentValidationTestScenario<GetLatestRecordsMetadataOp<Version>>
+                new ConstructorArgumentValidationTestScenario<GetLatestRecordsMetadataByIdOp<Version, Version>>
+                {
+                    Name = "constructor should throw ArgumentException when parameter 'ids' contains a null element scenario",
+                    ConstructionFunc = () =>
+                    {
+                        var referenceObject = A.Dummy<GetLatestRecordsMetadataByIdOp<Version, Version>>();
+
+                        var result = new GetLatestRecordsMetadataByIdOp<Version, Version>(
+                                             new Version[0].Concat(referenceObject.Ids).Concat(new Version[] { null }).Concat(referenceObject.Ids).ToList(),
+                                             referenceObject.VersionMatchStrategy,
+                                             referenceObject.TagsToMatch,
+                                             referenceObject.TagMatchStrategy,
+                                             referenceObject.RecordNotFoundStrategy,
+                                             referenceObject.OrderRecordsBy,
+                                             referenceObject.DeprecatedIdTypes);
+
+                        return result;
+                    },
+                    ExpectedExceptionType = typeof(ArgumentException),
+                    ExpectedExceptionMessageContains = new[] { "ids", "contains at least one null element", },
+                })
+            .AddScenario(() =>
+                new ConstructorArgumentValidationTestScenario<GetLatestRecordsMetadataByIdOp<Version, Version>>
                 {
                     Name = "constructor should throw ArgumentOutOfRangeException when parameter 'versionMatchStrategy' is VersionMatchStrategy.Unknown",
                     ConstructionFunc = () =>
                     {
-                        var referenceObject = A.Dummy<GetLatestRecordsMetadataOp<Version>>();
+                        var referenceObject = A.Dummy<GetLatestRecordsMetadataByIdOp<Version, Version>>();
 
-                        var result = new GetLatestRecordsMetadataOp<Version>(
-                                             referenceObject.ObjectType,
+                        var result = new GetLatestRecordsMetadataByIdOp<Version, Version>(
+                                             referenceObject.Ids,
                                              VersionMatchStrategy.Unknown,
                                              referenceObject.TagsToMatch,
                                              referenceObject.TagMatchStrategy,
@@ -79,15 +101,15 @@ namespace Naos.Database.Domain.Test
                     ExpectedExceptionMessageContains = new[] { "versionMatchStrategy", "Unknown", },
                 })
             .AddScenario(() =>
-                new ConstructorArgumentValidationTestScenario<GetLatestRecordsMetadataOp<Version>>
+                new ConstructorArgumentValidationTestScenario<GetLatestRecordsMetadataByIdOp<Version, Version>>
                 {
                     Name = "constructor should throw ArgumentException when parameter 'tagsToMatch' contains a null element scenario",
                     ConstructionFunc = () =>
                     {
-                        var referenceObject = A.Dummy<GetLatestRecordsMetadataOp<Version>>();
+                        var referenceObject = A.Dummy<GetLatestRecordsMetadataByIdOp<Version, Version>>();
 
-                        var result = new GetLatestRecordsMetadataOp<Version>(
-                                             referenceObject.ObjectType,
+                        var result = new GetLatestRecordsMetadataByIdOp<Version, Version>(
+                                             referenceObject.Ids,
                                              referenceObject.VersionMatchStrategy,
                                              new NamedValue<string>[0].Concat(referenceObject.TagsToMatch).Concat(new NamedValue<string>[] { null }).Concat(referenceObject.TagsToMatch).ToList(),
                                              referenceObject.TagMatchStrategy,
@@ -101,15 +123,15 @@ namespace Naos.Database.Domain.Test
                     ExpectedExceptionMessageContains = new[] { "tagsToMatch", "contains at least one null element", },
                 })
             .AddScenario(() =>
-                new ConstructorArgumentValidationTestScenario<GetLatestRecordsMetadataOp<Version>>
+                new ConstructorArgumentValidationTestScenario<GetLatestRecordsMetadataByIdOp<Version, Version>>
                 {
                     Name = "constructor should throw ArgumentOutOfRangeException when parameter 'tagMatchStrategy' is TagMatchStrategy.Unknown",
                     ConstructionFunc = () =>
                     {
-                        var referenceObject = A.Dummy<GetLatestRecordsMetadataOp<Version>>();
+                        var referenceObject = A.Dummy<GetLatestRecordsMetadataByIdOp<Version, Version>>();
 
-                        var result = new GetLatestRecordsMetadataOp<Version>(
-                                             referenceObject.ObjectType,
+                        var result = new GetLatestRecordsMetadataByIdOp<Version, Version>(
+                                             referenceObject.Ids,
                                              referenceObject.VersionMatchStrategy,
                                              referenceObject.TagsToMatch,
                                              TagMatchStrategy.Unknown,
@@ -123,15 +145,15 @@ namespace Naos.Database.Domain.Test
                     ExpectedExceptionMessageContains = new[] { "tagMatchStrategy", "Unknown", },
                 })
             .AddScenario(() =>
-                new ConstructorArgumentValidationTestScenario<GetLatestRecordsMetadataOp<Version>>
+                new ConstructorArgumentValidationTestScenario<GetLatestRecordsMetadataByIdOp<Version, Version>>
                 {
                     Name = "constructor should throw ArgumentOutOfRangeException when parameter 'recordNotFoundStrategy' is RecordNotFoundStrategy.Unknown",
                     ConstructionFunc = () =>
                     {
-                        var referenceObject = A.Dummy<GetLatestRecordsMetadataOp<Version>>();
+                        var referenceObject = A.Dummy<GetLatestRecordsMetadataByIdOp<Version, Version>>();
 
-                        var result = new GetLatestRecordsMetadataOp<Version>(
-                                             referenceObject.ObjectType,
+                        var result = new GetLatestRecordsMetadataByIdOp<Version, Version>(
+                                             referenceObject.Ids,
                                              referenceObject.VersionMatchStrategy,
                                              referenceObject.TagsToMatch,
                                              referenceObject.TagMatchStrategy,
@@ -145,15 +167,15 @@ namespace Naos.Database.Domain.Test
                     ExpectedExceptionMessageContains = new[] { "recordNotFoundStrategy", "Unknown", },
                 })
             .AddScenario(() =>
-                new ConstructorArgumentValidationTestScenario<GetLatestRecordsMetadataOp<Version>>
+                new ConstructorArgumentValidationTestScenario<GetLatestRecordsMetadataByIdOp<Version, Version>>
                 {
                     Name = "constructor should throw ArgumentOutOfRangeException when parameter 'orderRecordsBy' is OrderRecordsBy.Unknown",
                     ConstructionFunc = () =>
                     {
-                        var referenceObject = A.Dummy<GetLatestRecordsMetadataOp<Version>>();
+                        var referenceObject = A.Dummy<GetLatestRecordsMetadataByIdOp<Version, Version>>();
 
-                        var result = new GetLatestRecordsMetadataOp<Version>(
-                                             referenceObject.ObjectType,
+                        var result = new GetLatestRecordsMetadataByIdOp<Version, Version>(
+                                             referenceObject.Ids,
                                              referenceObject.VersionMatchStrategy,
                                              referenceObject.TagsToMatch,
                                              referenceObject.TagMatchStrategy,
@@ -167,15 +189,15 @@ namespace Naos.Database.Domain.Test
                     ExpectedExceptionMessageContains = new[] { "orderRecordsBy", "Unknown", },
                 })
             .AddScenario(() =>
-                new ConstructorArgumentValidationTestScenario<GetLatestRecordsMetadataOp<Version>>
+                new ConstructorArgumentValidationTestScenario<GetLatestRecordsMetadataByIdOp<Version, Version>>
                 {
                     Name = "constructor should throw ArgumentException when parameter 'deprecatedIdTypes' contains a null element scenario",
                     ConstructionFunc = () =>
                     {
-                        var referenceObject = A.Dummy<GetLatestRecordsMetadataOp<Version>>();
+                        var referenceObject = A.Dummy<GetLatestRecordsMetadataByIdOp<Version, Version>>();
 
-                        var result = new GetLatestRecordsMetadataOp<Version>(
-                                             referenceObject.ObjectType,
+                        var result = new GetLatestRecordsMetadataByIdOp<Version, Version>(
+                                             referenceObject.Ids,
                                              referenceObject.VersionMatchStrategy,
                                              referenceObject.TagsToMatch,
                                              referenceObject.TagMatchStrategy,
@@ -189,44 +211,44 @@ namespace Naos.Database.Domain.Test
                     ExpectedExceptionMessageContains = new[] { "deprecatedIdTypes", "contains at least one null element", },
                 });
 
-        private static readonly ConstructorPropertyAssignmentTestScenarios<GetLatestRecordsMetadataOp<Version>> ConstructorPropertyAssignmentTestScenarios = new ConstructorPropertyAssignmentTestScenarios<GetLatestRecordsMetadataOp<Version>>()
+        private static readonly ConstructorPropertyAssignmentTestScenarios<GetLatestRecordsMetadataByIdOp<Version, Version>> ConstructorPropertyAssignmentTestScenarios = new ConstructorPropertyAssignmentTestScenarios<GetLatestRecordsMetadataByIdOp<Version, Version>>()
             .AddScenario(() =>
-                new ConstructorPropertyAssignmentTestScenario<GetLatestRecordsMetadataOp<Version>>
+                new ConstructorPropertyAssignmentTestScenario<GetLatestRecordsMetadataByIdOp<Version, Version>>
                 {
-                    Name = "ObjectType should return same 'objectType' parameter passed to constructor when getting",
+                    Name = "Ids should return same 'ids' parameter passed to constructor when getting",
                     SystemUnderTestExpectedPropertyValueFunc = () =>
                     {
-                        var referenceObject = A.Dummy<GetLatestRecordsMetadataOp<Version>>();
+                        var referenceObject = A.Dummy<GetLatestRecordsMetadataByIdOp<Version, Version>>();
 
-                        var result = new SystemUnderTestExpectedPropertyValue<GetLatestRecordsMetadataOp<Version>>
+                        var result = new SystemUnderTestExpectedPropertyValue<GetLatestRecordsMetadataByIdOp<Version, Version>>
                         {
-                            SystemUnderTest = new GetLatestRecordsMetadataOp<Version>(
-                                                      referenceObject.ObjectType,
+                            SystemUnderTest = new GetLatestRecordsMetadataByIdOp<Version, Version>(
+                                                      referenceObject.Ids,
                                                       referenceObject.VersionMatchStrategy,
                                                       referenceObject.TagsToMatch,
                                                       referenceObject.TagMatchStrategy,
                                                       referenceObject.RecordNotFoundStrategy,
                                                       referenceObject.OrderRecordsBy,
                                                       referenceObject.DeprecatedIdTypes),
-                            ExpectedPropertyValue = referenceObject.ObjectType,
+                            ExpectedPropertyValue = referenceObject.Ids,
                         };
 
                         return result;
                     },
-                    PropertyName = "ObjectType",
+                    PropertyName = "Ids",
                 })
             .AddScenario(() =>
-                new ConstructorPropertyAssignmentTestScenario<GetLatestRecordsMetadataOp<Version>>
+                new ConstructorPropertyAssignmentTestScenario<GetLatestRecordsMetadataByIdOp<Version, Version>>
                 {
                     Name = "VersionMatchStrategy should return same 'versionMatchStrategy' parameter passed to constructor when getting",
                     SystemUnderTestExpectedPropertyValueFunc = () =>
                     {
-                        var referenceObject = A.Dummy<GetLatestRecordsMetadataOp<Version>>();
+                        var referenceObject = A.Dummy<GetLatestRecordsMetadataByIdOp<Version, Version>>();
 
-                        var result = new SystemUnderTestExpectedPropertyValue<GetLatestRecordsMetadataOp<Version>>
+                        var result = new SystemUnderTestExpectedPropertyValue<GetLatestRecordsMetadataByIdOp<Version, Version>>
                         {
-                            SystemUnderTest = new GetLatestRecordsMetadataOp<Version>(
-                                                      referenceObject.ObjectType,
+                            SystemUnderTest = new GetLatestRecordsMetadataByIdOp<Version, Version>(
+                                                      referenceObject.Ids,
                                                       referenceObject.VersionMatchStrategy,
                                                       referenceObject.TagsToMatch,
                                                       referenceObject.TagMatchStrategy,
@@ -241,17 +263,17 @@ namespace Naos.Database.Domain.Test
                     PropertyName = "VersionMatchStrategy",
                 })
             .AddScenario(() =>
-                new ConstructorPropertyAssignmentTestScenario<GetLatestRecordsMetadataOp<Version>>
+                new ConstructorPropertyAssignmentTestScenario<GetLatestRecordsMetadataByIdOp<Version, Version>>
                 {
                     Name = "TagsToMatch should return same 'tagsToMatch' parameter passed to constructor when getting",
                     SystemUnderTestExpectedPropertyValueFunc = () =>
                     {
-                        var referenceObject = A.Dummy<GetLatestRecordsMetadataOp<Version>>();
+                        var referenceObject = A.Dummy<GetLatestRecordsMetadataByIdOp<Version, Version>>();
 
-                        var result = new SystemUnderTestExpectedPropertyValue<GetLatestRecordsMetadataOp<Version>>
+                        var result = new SystemUnderTestExpectedPropertyValue<GetLatestRecordsMetadataByIdOp<Version, Version>>
                         {
-                            SystemUnderTest = new GetLatestRecordsMetadataOp<Version>(
-                                                      referenceObject.ObjectType,
+                            SystemUnderTest = new GetLatestRecordsMetadataByIdOp<Version, Version>(
+                                                      referenceObject.Ids,
                                                       referenceObject.VersionMatchStrategy,
                                                       referenceObject.TagsToMatch,
                                                       referenceObject.TagMatchStrategy,
@@ -266,17 +288,17 @@ namespace Naos.Database.Domain.Test
                     PropertyName = "TagsToMatch",
                 })
             .AddScenario(() =>
-                new ConstructorPropertyAssignmentTestScenario<GetLatestRecordsMetadataOp<Version>>
+                new ConstructorPropertyAssignmentTestScenario<GetLatestRecordsMetadataByIdOp<Version, Version>>
                 {
                     Name = "TagMatchStrategy should return same 'tagMatchStrategy' parameter passed to constructor when getting",
                     SystemUnderTestExpectedPropertyValueFunc = () =>
                     {
-                        var referenceObject = A.Dummy<GetLatestRecordsMetadataOp<Version>>();
+                        var referenceObject = A.Dummy<GetLatestRecordsMetadataByIdOp<Version, Version>>();
 
-                        var result = new SystemUnderTestExpectedPropertyValue<GetLatestRecordsMetadataOp<Version>>
+                        var result = new SystemUnderTestExpectedPropertyValue<GetLatestRecordsMetadataByIdOp<Version, Version>>
                         {
-                            SystemUnderTest = new GetLatestRecordsMetadataOp<Version>(
-                                                      referenceObject.ObjectType,
+                            SystemUnderTest = new GetLatestRecordsMetadataByIdOp<Version, Version>(
+                                                      referenceObject.Ids,
                                                       referenceObject.VersionMatchStrategy,
                                                       referenceObject.TagsToMatch,
                                                       referenceObject.TagMatchStrategy,
@@ -291,17 +313,17 @@ namespace Naos.Database.Domain.Test
                     PropertyName = "TagMatchStrategy",
                 })
             .AddScenario(() =>
-                new ConstructorPropertyAssignmentTestScenario<GetLatestRecordsMetadataOp<Version>>
+                new ConstructorPropertyAssignmentTestScenario<GetLatestRecordsMetadataByIdOp<Version, Version>>
                 {
                     Name = "RecordNotFoundStrategy should return same 'recordNotFoundStrategy' parameter passed to constructor when getting",
                     SystemUnderTestExpectedPropertyValueFunc = () =>
                     {
-                        var referenceObject = A.Dummy<GetLatestRecordsMetadataOp<Version>>();
+                        var referenceObject = A.Dummy<GetLatestRecordsMetadataByIdOp<Version, Version>>();
 
-                        var result = new SystemUnderTestExpectedPropertyValue<GetLatestRecordsMetadataOp<Version>>
+                        var result = new SystemUnderTestExpectedPropertyValue<GetLatestRecordsMetadataByIdOp<Version, Version>>
                         {
-                            SystemUnderTest = new GetLatestRecordsMetadataOp<Version>(
-                                                      referenceObject.ObjectType,
+                            SystemUnderTest = new GetLatestRecordsMetadataByIdOp<Version, Version>(
+                                                      referenceObject.Ids,
                                                       referenceObject.VersionMatchStrategy,
                                                       referenceObject.TagsToMatch,
                                                       referenceObject.TagMatchStrategy,
@@ -316,17 +338,17 @@ namespace Naos.Database.Domain.Test
                     PropertyName = "RecordNotFoundStrategy",
                 })
             .AddScenario(() =>
-                new ConstructorPropertyAssignmentTestScenario<GetLatestRecordsMetadataOp<Version>>
+                new ConstructorPropertyAssignmentTestScenario<GetLatestRecordsMetadataByIdOp<Version, Version>>
                 {
                     Name = "OrderRecordsBy should return same 'orderRecordsBy' parameter passed to constructor when getting",
                     SystemUnderTestExpectedPropertyValueFunc = () =>
                     {
-                        var referenceObject = A.Dummy<GetLatestRecordsMetadataOp<Version>>();
+                        var referenceObject = A.Dummy<GetLatestRecordsMetadataByIdOp<Version, Version>>();
 
-                        var result = new SystemUnderTestExpectedPropertyValue<GetLatestRecordsMetadataOp<Version>>
+                        var result = new SystemUnderTestExpectedPropertyValue<GetLatestRecordsMetadataByIdOp<Version, Version>>
                         {
-                            SystemUnderTest = new GetLatestRecordsMetadataOp<Version>(
-                                                      referenceObject.ObjectType,
+                            SystemUnderTest = new GetLatestRecordsMetadataByIdOp<Version, Version>(
+                                                      referenceObject.Ids,
                                                       referenceObject.VersionMatchStrategy,
                                                       referenceObject.TagsToMatch,
                                                       referenceObject.TagMatchStrategy,
@@ -341,17 +363,17 @@ namespace Naos.Database.Domain.Test
                     PropertyName = "OrderRecordsBy",
                 })
             .AddScenario(() =>
-                new ConstructorPropertyAssignmentTestScenario<GetLatestRecordsMetadataOp<Version>>
+                new ConstructorPropertyAssignmentTestScenario<GetLatestRecordsMetadataByIdOp<Version, Version>>
                 {
                     Name = "DeprecatedIdTypes should return same 'deprecatedIdTypes' parameter passed to constructor when getting",
                     SystemUnderTestExpectedPropertyValueFunc = () =>
                     {
-                        var referenceObject = A.Dummy<GetLatestRecordsMetadataOp<Version>>();
+                        var referenceObject = A.Dummy<GetLatestRecordsMetadataByIdOp<Version, Version>>();
 
-                        var result = new SystemUnderTestExpectedPropertyValue<GetLatestRecordsMetadataOp<Version>>
+                        var result = new SystemUnderTestExpectedPropertyValue<GetLatestRecordsMetadataByIdOp<Version, Version>>
                         {
-                            SystemUnderTest = new GetLatestRecordsMetadataOp<Version>(
-                                                      referenceObject.ObjectType,
+                            SystemUnderTest = new GetLatestRecordsMetadataByIdOp<Version, Version>(
+                                                      referenceObject.Ids,
                                                       referenceObject.VersionMatchStrategy,
                                                       referenceObject.TagsToMatch,
                                                       referenceObject.TagMatchStrategy,
@@ -366,39 +388,39 @@ namespace Naos.Database.Domain.Test
                     PropertyName = "DeprecatedIdTypes",
                 });
 
-        private static readonly DeepCloneWithTestScenarios<GetLatestRecordsMetadataOp<Version>> DeepCloneWithTestScenarios = new DeepCloneWithTestScenarios<GetLatestRecordsMetadataOp<Version>>()
+        private static readonly DeepCloneWithTestScenarios<GetLatestRecordsMetadataByIdOp<Version, Version>> DeepCloneWithTestScenarios = new DeepCloneWithTestScenarios<GetLatestRecordsMetadataByIdOp<Version, Version>>()
             .AddScenario(() =>
-                new DeepCloneWithTestScenario<GetLatestRecordsMetadataOp<Version>>
+                new DeepCloneWithTestScenario<GetLatestRecordsMetadataByIdOp<Version, Version>>
                 {
-                    Name = "DeepCloneWithObjectType should deep clone object and replace ObjectType with the provided objectType",
-                    WithPropertyName = "ObjectType",
+                    Name = "DeepCloneWithIds should deep clone object and replace Ids with the provided ids",
+                    WithPropertyName = "Ids",
                     SystemUnderTestDeepCloneWithValueFunc = () =>
                     {
-                        var systemUnderTest = A.Dummy<GetLatestRecordsMetadataOp<Version>>();
+                        var systemUnderTest = A.Dummy<GetLatestRecordsMetadataByIdOp<Version, Version>>();
 
-                        var referenceObject = A.Dummy<GetLatestRecordsMetadataOp<Version>>().ThatIs(_ => !systemUnderTest.ObjectType.IsEqualTo(_.ObjectType));
+                        var referenceObject = A.Dummy<GetLatestRecordsMetadataByIdOp<Version, Version>>().ThatIs(_ => !systemUnderTest.Ids.IsEqualTo(_.Ids));
 
-                        var result = new SystemUnderTestDeepCloneWithValue<GetLatestRecordsMetadataOp<Version>>
+                        var result = new SystemUnderTestDeepCloneWithValue<GetLatestRecordsMetadataByIdOp<Version, Version>>
                         {
                             SystemUnderTest = systemUnderTest,
-                            DeepCloneWithValue = referenceObject.ObjectType,
+                            DeepCloneWithValue = referenceObject.Ids,
                         };
 
                         return result;
                     },
                 })
             .AddScenario(() =>
-                new DeepCloneWithTestScenario<GetLatestRecordsMetadataOp<Version>>
+                new DeepCloneWithTestScenario<GetLatestRecordsMetadataByIdOp<Version, Version>>
                 {
                     Name = "DeepCloneWithVersionMatchStrategy should deep clone object and replace VersionMatchStrategy with the provided versionMatchStrategy",
                     WithPropertyName = "VersionMatchStrategy",
                     SystemUnderTestDeepCloneWithValueFunc = () =>
                     {
-                        var systemUnderTest = A.Dummy<GetLatestRecordsMetadataOp<Version>>();
+                        var systemUnderTest = A.Dummy<GetLatestRecordsMetadataByIdOp<Version, Version>>();
 
-                        var referenceObject = A.Dummy<GetLatestRecordsMetadataOp<Version>>().ThatIs(_ => !systemUnderTest.VersionMatchStrategy.IsEqualTo(_.VersionMatchStrategy));
+                        var referenceObject = A.Dummy<GetLatestRecordsMetadataByIdOp<Version, Version>>().ThatIs(_ => !systemUnderTest.VersionMatchStrategy.IsEqualTo(_.VersionMatchStrategy));
 
-                        var result = new SystemUnderTestDeepCloneWithValue<GetLatestRecordsMetadataOp<Version>>
+                        var result = new SystemUnderTestDeepCloneWithValue<GetLatestRecordsMetadataByIdOp<Version, Version>>
                         {
                             SystemUnderTest = systemUnderTest,
                             DeepCloneWithValue = referenceObject.VersionMatchStrategy,
@@ -408,17 +430,17 @@ namespace Naos.Database.Domain.Test
                     },
                 })
             .AddScenario(() =>
-                new DeepCloneWithTestScenario<GetLatestRecordsMetadataOp<Version>>
+                new DeepCloneWithTestScenario<GetLatestRecordsMetadataByIdOp<Version, Version>>
                 {
                     Name = "DeepCloneWithTagsToMatch should deep clone object and replace TagsToMatch with the provided tagsToMatch",
                     WithPropertyName = "TagsToMatch",
                     SystemUnderTestDeepCloneWithValueFunc = () =>
                     {
-                        var systemUnderTest = A.Dummy<GetLatestRecordsMetadataOp<Version>>();
+                        var systemUnderTest = A.Dummy<GetLatestRecordsMetadataByIdOp<Version, Version>>();
 
-                        var referenceObject = A.Dummy<GetLatestRecordsMetadataOp<Version>>().ThatIs(_ => !systemUnderTest.TagsToMatch.IsEqualTo(_.TagsToMatch));
+                        var referenceObject = A.Dummy<GetLatestRecordsMetadataByIdOp<Version, Version>>().ThatIs(_ => !systemUnderTest.TagsToMatch.IsEqualTo(_.TagsToMatch));
 
-                        var result = new SystemUnderTestDeepCloneWithValue<GetLatestRecordsMetadataOp<Version>>
+                        var result = new SystemUnderTestDeepCloneWithValue<GetLatestRecordsMetadataByIdOp<Version, Version>>
                         {
                             SystemUnderTest = systemUnderTest,
                             DeepCloneWithValue = referenceObject.TagsToMatch,
@@ -428,17 +450,17 @@ namespace Naos.Database.Domain.Test
                     },
                 })
             .AddScenario(() =>
-                new DeepCloneWithTestScenario<GetLatestRecordsMetadataOp<Version>>
+                new DeepCloneWithTestScenario<GetLatestRecordsMetadataByIdOp<Version, Version>>
                 {
                     Name = "DeepCloneWithTagMatchStrategy should deep clone object and replace TagMatchStrategy with the provided tagMatchStrategy",
                     WithPropertyName = "TagMatchStrategy",
                     SystemUnderTestDeepCloneWithValueFunc = () =>
                     {
-                        var systemUnderTest = A.Dummy<GetLatestRecordsMetadataOp<Version>>();
+                        var systemUnderTest = A.Dummy<GetLatestRecordsMetadataByIdOp<Version, Version>>();
 
-                        var referenceObject = A.Dummy<GetLatestRecordsMetadataOp<Version>>().ThatIs(_ => !systemUnderTest.TagMatchStrategy.IsEqualTo(_.TagMatchStrategy));
+                        var referenceObject = A.Dummy<GetLatestRecordsMetadataByIdOp<Version, Version>>().ThatIs(_ => !systemUnderTest.TagMatchStrategy.IsEqualTo(_.TagMatchStrategy));
 
-                        var result = new SystemUnderTestDeepCloneWithValue<GetLatestRecordsMetadataOp<Version>>
+                        var result = new SystemUnderTestDeepCloneWithValue<GetLatestRecordsMetadataByIdOp<Version, Version>>
                         {
                             SystemUnderTest = systemUnderTest,
                             DeepCloneWithValue = referenceObject.TagMatchStrategy,
@@ -448,17 +470,17 @@ namespace Naos.Database.Domain.Test
                     },
                 })
             .AddScenario(() =>
-                new DeepCloneWithTestScenario<GetLatestRecordsMetadataOp<Version>>
+                new DeepCloneWithTestScenario<GetLatestRecordsMetadataByIdOp<Version, Version>>
                 {
                     Name = "DeepCloneWithRecordNotFoundStrategy should deep clone object and replace RecordNotFoundStrategy with the provided recordNotFoundStrategy",
                     WithPropertyName = "RecordNotFoundStrategy",
                     SystemUnderTestDeepCloneWithValueFunc = () =>
                     {
-                        var systemUnderTest = A.Dummy<GetLatestRecordsMetadataOp<Version>>();
+                        var systemUnderTest = A.Dummy<GetLatestRecordsMetadataByIdOp<Version, Version>>();
 
-                        var referenceObject = A.Dummy<GetLatestRecordsMetadataOp<Version>>().ThatIs(_ => !systemUnderTest.RecordNotFoundStrategy.IsEqualTo(_.RecordNotFoundStrategy));
+                        var referenceObject = A.Dummy<GetLatestRecordsMetadataByIdOp<Version, Version>>().ThatIs(_ => !systemUnderTest.RecordNotFoundStrategy.IsEqualTo(_.RecordNotFoundStrategy));
 
-                        var result = new SystemUnderTestDeepCloneWithValue<GetLatestRecordsMetadataOp<Version>>
+                        var result = new SystemUnderTestDeepCloneWithValue<GetLatestRecordsMetadataByIdOp<Version, Version>>
                         {
                             SystemUnderTest = systemUnderTest,
                             DeepCloneWithValue = referenceObject.RecordNotFoundStrategy,
@@ -468,17 +490,17 @@ namespace Naos.Database.Domain.Test
                     },
                 })
             .AddScenario(() =>
-                new DeepCloneWithTestScenario<GetLatestRecordsMetadataOp<Version>>
+                new DeepCloneWithTestScenario<GetLatestRecordsMetadataByIdOp<Version, Version>>
                 {
                     Name = "DeepCloneWithOrderRecordsBy should deep clone object and replace OrderRecordsBy with the provided orderRecordsBy",
                     WithPropertyName = "OrderRecordsBy",
                     SystemUnderTestDeepCloneWithValueFunc = () =>
                     {
-                        var systemUnderTest = A.Dummy<GetLatestRecordsMetadataOp<Version>>();
+                        var systemUnderTest = A.Dummy<GetLatestRecordsMetadataByIdOp<Version, Version>>();
 
-                        var referenceObject = A.Dummy<GetLatestRecordsMetadataOp<Version>>().ThatIs(_ => !systemUnderTest.OrderRecordsBy.IsEqualTo(_.OrderRecordsBy));
+                        var referenceObject = A.Dummy<GetLatestRecordsMetadataByIdOp<Version, Version>>().ThatIs(_ => !systemUnderTest.OrderRecordsBy.IsEqualTo(_.OrderRecordsBy));
 
-                        var result = new SystemUnderTestDeepCloneWithValue<GetLatestRecordsMetadataOp<Version>>
+                        var result = new SystemUnderTestDeepCloneWithValue<GetLatestRecordsMetadataByIdOp<Version, Version>>
                         {
                             SystemUnderTest = systemUnderTest,
                             DeepCloneWithValue = referenceObject.OrderRecordsBy,
@@ -488,17 +510,17 @@ namespace Naos.Database.Domain.Test
                     },
                 })
             .AddScenario(() =>
-                new DeepCloneWithTestScenario<GetLatestRecordsMetadataOp<Version>>
+                new DeepCloneWithTestScenario<GetLatestRecordsMetadataByIdOp<Version, Version>>
                 {
                     Name = "DeepCloneWithDeprecatedIdTypes should deep clone object and replace DeprecatedIdTypes with the provided deprecatedIdTypes",
                     WithPropertyName = "DeprecatedIdTypes",
                     SystemUnderTestDeepCloneWithValueFunc = () =>
                     {
-                        var systemUnderTest = A.Dummy<GetLatestRecordsMetadataOp<Version>>();
+                        var systemUnderTest = A.Dummy<GetLatestRecordsMetadataByIdOp<Version, Version>>();
 
-                        var referenceObject = A.Dummy<GetLatestRecordsMetadataOp<Version>>().ThatIs(_ => !systemUnderTest.DeprecatedIdTypes.IsEqualTo(_.DeprecatedIdTypes));
+                        var referenceObject = A.Dummy<GetLatestRecordsMetadataByIdOp<Version, Version>>().ThatIs(_ => !systemUnderTest.DeprecatedIdTypes.IsEqualTo(_.DeprecatedIdTypes));
 
-                        var result = new SystemUnderTestDeepCloneWithValue<GetLatestRecordsMetadataOp<Version>>
+                        var result = new SystemUnderTestDeepCloneWithValue<GetLatestRecordsMetadataByIdOp<Version, Version>>
                         {
                             SystemUnderTest = systemUnderTest,
                             DeepCloneWithValue = referenceObject.DeprecatedIdTypes,
@@ -508,18 +530,18 @@ namespace Naos.Database.Domain.Test
                     },
                 });
 
-        private static readonly GetLatestRecordsMetadataOp<Version> ReferenceObjectForEquatableTestScenarios = A.Dummy<GetLatestRecordsMetadataOp<Version>>();
+        private static readonly GetLatestRecordsMetadataByIdOp<Version, Version> ReferenceObjectForEquatableTestScenarios = A.Dummy<GetLatestRecordsMetadataByIdOp<Version, Version>>();
 
-        private static readonly EquatableTestScenarios<GetLatestRecordsMetadataOp<Version>> EquatableTestScenarios = new EquatableTestScenarios<GetLatestRecordsMetadataOp<Version>>()
+        private static readonly EquatableTestScenarios<GetLatestRecordsMetadataByIdOp<Version, Version>> EquatableTestScenarios = new EquatableTestScenarios<GetLatestRecordsMetadataByIdOp<Version, Version>>()
             .AddScenario(() =>
-                new EquatableTestScenario<GetLatestRecordsMetadataOp<Version>>
+                new EquatableTestScenario<GetLatestRecordsMetadataByIdOp<Version, Version>>
                 {
                     Name = "Default Code Generated Scenario",
                     ReferenceObject = ReferenceObjectForEquatableTestScenarios,
-                    ObjectsThatAreEqualToButNotTheSameAsReferenceObject = new GetLatestRecordsMetadataOp<Version>[]
+                    ObjectsThatAreEqualToButNotTheSameAsReferenceObject = new GetLatestRecordsMetadataByIdOp<Version, Version>[]
                     {
-                        new GetLatestRecordsMetadataOp<Version>(
-                                ReferenceObjectForEquatableTestScenarios.ObjectType,
+                        new GetLatestRecordsMetadataByIdOp<Version, Version>(
+                                ReferenceObjectForEquatableTestScenarios.Ids,
                                 ReferenceObjectForEquatableTestScenarios.VersionMatchStrategy,
                                 ReferenceObjectForEquatableTestScenarios.TagsToMatch,
                                 ReferenceObjectForEquatableTestScenarios.TagMatchStrategy,
@@ -527,64 +549,64 @@ namespace Naos.Database.Domain.Test
                                 ReferenceObjectForEquatableTestScenarios.OrderRecordsBy,
                                 ReferenceObjectForEquatableTestScenarios.DeprecatedIdTypes),
                     },
-                    ObjectsThatAreNotEqualToReferenceObject = new GetLatestRecordsMetadataOp<Version>[]
+                    ObjectsThatAreNotEqualToReferenceObject = new GetLatestRecordsMetadataByIdOp<Version, Version>[]
                     {
-                        new GetLatestRecordsMetadataOp<Version>(
-                                A.Dummy<GetLatestRecordsMetadataOp<Version>>().Whose(_ => !_.ObjectType.IsEqualTo(ReferenceObjectForEquatableTestScenarios.ObjectType)).ObjectType,
+                        new GetLatestRecordsMetadataByIdOp<Version, Version>(
+                                A.Dummy<GetLatestRecordsMetadataByIdOp<Version, Version>>().Whose(_ => !_.Ids.IsEqualTo(ReferenceObjectForEquatableTestScenarios.Ids)).Ids,
                                 ReferenceObjectForEquatableTestScenarios.VersionMatchStrategy,
                                 ReferenceObjectForEquatableTestScenarios.TagsToMatch,
                                 ReferenceObjectForEquatableTestScenarios.TagMatchStrategy,
                                 ReferenceObjectForEquatableTestScenarios.RecordNotFoundStrategy,
                                 ReferenceObjectForEquatableTestScenarios.OrderRecordsBy,
                                 ReferenceObjectForEquatableTestScenarios.DeprecatedIdTypes),
-                        new GetLatestRecordsMetadataOp<Version>(
-                                ReferenceObjectForEquatableTestScenarios.ObjectType,
-                                A.Dummy<GetLatestRecordsMetadataOp<Version>>().Whose(_ => !_.VersionMatchStrategy.IsEqualTo(ReferenceObjectForEquatableTestScenarios.VersionMatchStrategy)).VersionMatchStrategy,
+                        new GetLatestRecordsMetadataByIdOp<Version, Version>(
+                                ReferenceObjectForEquatableTestScenarios.Ids,
+                                A.Dummy<GetLatestRecordsMetadataByIdOp<Version, Version>>().Whose(_ => !_.VersionMatchStrategy.IsEqualTo(ReferenceObjectForEquatableTestScenarios.VersionMatchStrategy)).VersionMatchStrategy,
                                 ReferenceObjectForEquatableTestScenarios.TagsToMatch,
                                 ReferenceObjectForEquatableTestScenarios.TagMatchStrategy,
                                 ReferenceObjectForEquatableTestScenarios.RecordNotFoundStrategy,
                                 ReferenceObjectForEquatableTestScenarios.OrderRecordsBy,
                                 ReferenceObjectForEquatableTestScenarios.DeprecatedIdTypes),
-                        new GetLatestRecordsMetadataOp<Version>(
-                                ReferenceObjectForEquatableTestScenarios.ObjectType,
+                        new GetLatestRecordsMetadataByIdOp<Version, Version>(
+                                ReferenceObjectForEquatableTestScenarios.Ids,
                                 ReferenceObjectForEquatableTestScenarios.VersionMatchStrategy,
-                                A.Dummy<GetLatestRecordsMetadataOp<Version>>().Whose(_ => !_.TagsToMatch.IsEqualTo(ReferenceObjectForEquatableTestScenarios.TagsToMatch)).TagsToMatch,
+                                A.Dummy<GetLatestRecordsMetadataByIdOp<Version, Version>>().Whose(_ => !_.TagsToMatch.IsEqualTo(ReferenceObjectForEquatableTestScenarios.TagsToMatch)).TagsToMatch,
                                 ReferenceObjectForEquatableTestScenarios.TagMatchStrategy,
                                 ReferenceObjectForEquatableTestScenarios.RecordNotFoundStrategy,
                                 ReferenceObjectForEquatableTestScenarios.OrderRecordsBy,
                                 ReferenceObjectForEquatableTestScenarios.DeprecatedIdTypes),
-                        new GetLatestRecordsMetadataOp<Version>(
-                                ReferenceObjectForEquatableTestScenarios.ObjectType,
+                        new GetLatestRecordsMetadataByIdOp<Version, Version>(
+                                ReferenceObjectForEquatableTestScenarios.Ids,
                                 ReferenceObjectForEquatableTestScenarios.VersionMatchStrategy,
                                 ReferenceObjectForEquatableTestScenarios.TagsToMatch,
-                                A.Dummy<GetLatestRecordsMetadataOp<Version>>().Whose(_ => !_.TagMatchStrategy.IsEqualTo(ReferenceObjectForEquatableTestScenarios.TagMatchStrategy)).TagMatchStrategy,
+                                A.Dummy<GetLatestRecordsMetadataByIdOp<Version, Version>>().Whose(_ => !_.TagMatchStrategy.IsEqualTo(ReferenceObjectForEquatableTestScenarios.TagMatchStrategy)).TagMatchStrategy,
                                 ReferenceObjectForEquatableTestScenarios.RecordNotFoundStrategy,
                                 ReferenceObjectForEquatableTestScenarios.OrderRecordsBy,
                                 ReferenceObjectForEquatableTestScenarios.DeprecatedIdTypes),
-                        new GetLatestRecordsMetadataOp<Version>(
-                                ReferenceObjectForEquatableTestScenarios.ObjectType,
+                        new GetLatestRecordsMetadataByIdOp<Version, Version>(
+                                ReferenceObjectForEquatableTestScenarios.Ids,
                                 ReferenceObjectForEquatableTestScenarios.VersionMatchStrategy,
                                 ReferenceObjectForEquatableTestScenarios.TagsToMatch,
                                 ReferenceObjectForEquatableTestScenarios.TagMatchStrategy,
-                                A.Dummy<GetLatestRecordsMetadataOp<Version>>().Whose(_ => !_.RecordNotFoundStrategy.IsEqualTo(ReferenceObjectForEquatableTestScenarios.RecordNotFoundStrategy)).RecordNotFoundStrategy,
+                                A.Dummy<GetLatestRecordsMetadataByIdOp<Version, Version>>().Whose(_ => !_.RecordNotFoundStrategy.IsEqualTo(ReferenceObjectForEquatableTestScenarios.RecordNotFoundStrategy)).RecordNotFoundStrategy,
                                 ReferenceObjectForEquatableTestScenarios.OrderRecordsBy,
                                 ReferenceObjectForEquatableTestScenarios.DeprecatedIdTypes),
-                        new GetLatestRecordsMetadataOp<Version>(
-                                ReferenceObjectForEquatableTestScenarios.ObjectType,
-                                ReferenceObjectForEquatableTestScenarios.VersionMatchStrategy,
-                                ReferenceObjectForEquatableTestScenarios.TagsToMatch,
-                                ReferenceObjectForEquatableTestScenarios.TagMatchStrategy,
-                                ReferenceObjectForEquatableTestScenarios.RecordNotFoundStrategy,
-                                A.Dummy<GetLatestRecordsMetadataOp<Version>>().Whose(_ => !_.OrderRecordsBy.IsEqualTo(ReferenceObjectForEquatableTestScenarios.OrderRecordsBy)).OrderRecordsBy,
-                                ReferenceObjectForEquatableTestScenarios.DeprecatedIdTypes),
-                        new GetLatestRecordsMetadataOp<Version>(
-                                ReferenceObjectForEquatableTestScenarios.ObjectType,
+                        new GetLatestRecordsMetadataByIdOp<Version, Version>(
+                                ReferenceObjectForEquatableTestScenarios.Ids,
                                 ReferenceObjectForEquatableTestScenarios.VersionMatchStrategy,
                                 ReferenceObjectForEquatableTestScenarios.TagsToMatch,
                                 ReferenceObjectForEquatableTestScenarios.TagMatchStrategy,
                                 ReferenceObjectForEquatableTestScenarios.RecordNotFoundStrategy,
+                                A.Dummy<GetLatestRecordsMetadataByIdOp<Version, Version>>().Whose(_ => !_.OrderRecordsBy.IsEqualTo(ReferenceObjectForEquatableTestScenarios.OrderRecordsBy)).OrderRecordsBy,
+                                ReferenceObjectForEquatableTestScenarios.DeprecatedIdTypes),
+                        new GetLatestRecordsMetadataByIdOp<Version, Version>(
+                                ReferenceObjectForEquatableTestScenarios.Ids,
+                                ReferenceObjectForEquatableTestScenarios.VersionMatchStrategy,
+                                ReferenceObjectForEquatableTestScenarios.TagsToMatch,
+                                ReferenceObjectForEquatableTestScenarios.TagMatchStrategy,
+                                ReferenceObjectForEquatableTestScenarios.RecordNotFoundStrategy,
                                 ReferenceObjectForEquatableTestScenarios.OrderRecordsBy,
-                                A.Dummy<GetLatestRecordsMetadataOp<Version>>().Whose(_ => !_.DeprecatedIdTypes.IsEqualTo(ReferenceObjectForEquatableTestScenarios.DeprecatedIdTypes)).DeprecatedIdTypes),
+                                A.Dummy<GetLatestRecordsMetadataByIdOp<Version, Version>>().Whose(_ => !_.DeprecatedIdTypes.IsEqualTo(ReferenceObjectForEquatableTestScenarios.DeprecatedIdTypes)).DeprecatedIdTypes),
                     },
                     ObjectsThatAreNotOfTheSameTypeAsReferenceObject = new object[]
                     {
@@ -628,7 +650,7 @@ namespace Naos.Database.Domain.Test
                         A.Dummy<GetLatestRecordByIdOp<Version>>(),
                         A.Dummy<GetLatestRecordMetadataByIdOp<Version>>(),
                         A.Dummy<GetLatestRecordOp<Version>>(),
-                        A.Dummy<GetLatestRecordsMetadataOp<Version, Version>>(),
+                        A.Dummy<GetLatestRecordsMetadataByIdOp<Version>>(),
                         A.Dummy<GetLatestStringSerializedObjectByIdOp<Version>>(),
                         A.Dummy<GetNextUniqueLongOp>(),
                         A.Dummy<GetResourceLocatorByIdOp<Version>>(),
@@ -672,12 +694,12 @@ namespace Naos.Database.Domain.Test
                     },
                 });
 
-        private static readonly ValidModelTestScenarios<GetLatestRecordsMetadataOp<Version>> ValidModelTestScenarios = new ValidModelTestScenarios<GetLatestRecordsMetadataOp<Version>>()
+        private static readonly ValidModelTestScenarios<GetLatestRecordsMetadataByIdOp<Version, Version>> ValidModelTestScenarios = new ValidModelTestScenarios<GetLatestRecordsMetadataByIdOp<Version, Version>>()
             .AddScenario(() =>
-                new ValidModelTestScenario<GetLatestRecordsMetadataOp<Version>>
+                new ValidModelTestScenario<GetLatestRecordsMetadataByIdOp<Version, Version>>
                 {
-                    Name = "a dummy GetLatestRecordsMetadataOp<Version> should be valid",
-                    SystemUnderTest = A.Dummy<GetLatestRecordsMetadataOp<Version>>(),
+                    Name = "a dummy GetLatestRecordsMetadataByIdOp<Version, Version> should be valid",
+                    SystemUnderTest = A.Dummy<GetLatestRecordsMetadataByIdOp<Version, Version>>(),
                 });
 
         [SuppressMessage("Microsoft.Design", "CA1034:NestedTypesShouldNotBeVisible")]
@@ -698,12 +720,12 @@ namespace Naos.Database.Domain.Test
             [SuppressMessage("Microsoft.Naming", "CA1725:ParameterNamesShouldMatchBaseDeclaration")]
             [SuppressMessage("Microsoft.Naming", "CA1726:UsePreferredTerms")]
             [SuppressMessage("Microsoft.Naming", "CA2204:Literals should be spelled correctly")]
-            public static void GetLatestRecordsMetadataOp_of_Version___Should_implement_IModel_of_GetLatestRecordsMetadataOp_of_Version___When_reflecting()
+            public static void GetLatestRecordsMetadataByIdOp_of_Version_Version___Should_implement_IModel_of_GetLatestRecordsMetadataByIdOp_of_Version_Version___When_reflecting()
             {
                 // Arrange
-                var type = typeof(GetLatestRecordsMetadataOp<Version>);
+                var type = typeof(GetLatestRecordsMetadataByIdOp<Version, Version>);
 
-                var expectedModelMethods = typeof(IModel<GetLatestRecordsMetadataOp<Version>>).GetInterfaceDeclaredAndImplementedMethods();
+                var expectedModelMethods = typeof(IModel<GetLatestRecordsMetadataByIdOp<Version, Version>>).GetInterfaceDeclaredAndImplementedMethods();
 
                 var expectedModelMethodHashes = expectedModelMethods.Select(_ => _.GetSignatureHash());
 
@@ -713,7 +735,7 @@ namespace Naos.Database.Domain.Test
                 var actualModelMethodHashes = actualModelMethods.Select(_ => _.GetSignatureHash());
 
                 // Assert
-                actualInterfaces.AsTest().Must().ContainElement(typeof(IModel<GetLatestRecordsMetadataOp<Version>>));
+                actualInterfaces.AsTest().Must().ContainElement(typeof(IModel<GetLatestRecordsMetadataByIdOp<Version, Version>>));
                 expectedModelMethodHashes.Except(actualModelMethodHashes).AsTest().Must().BeEmptyEnumerable();
             }
 
@@ -731,10 +753,10 @@ namespace Naos.Database.Domain.Test
             [SuppressMessage("Microsoft.Naming", "CA1725:ParameterNamesShouldMatchBaseDeclaration")]
             [SuppressMessage("Microsoft.Naming", "CA1726:UsePreferredTerms")]
             [SuppressMessage("Microsoft.Naming", "CA2204:Literals should be spelled correctly")]
-            public static void GetLatestRecordsMetadataOp_of_Version___Should_be_attributed_with_Serializable____When_reflecting()
+            public static void GetLatestRecordsMetadataByIdOp_of_Version_Version___Should_be_attributed_with_Serializable____When_reflecting()
             {
                 // Arrange
-                var type = typeof(GetLatestRecordsMetadataOp<Version>);
+                var type = typeof(GetLatestRecordsMetadataByIdOp<Version, Version>);
 
                 // Act
                 var actualAttributes = type.GetCustomAttributes(typeof(SerializableAttribute), false);
@@ -914,10 +936,10 @@ namespace Naos.Database.Domain.Test
             public static void Clone___Should_clone_object___When_called()
             {
                 // Arrange
-                var systemUnderTest = A.Dummy<GetLatestRecordsMetadataOp<Version>>();
+                var systemUnderTest = A.Dummy<GetLatestRecordsMetadataByIdOp<Version, Version>>();
 
                 // Act
-                var actual = (GetLatestRecordsMetadataOp<Version>)systemUnderTest.Clone();
+                var actual = (GetLatestRecordsMetadataByIdOp<Version, Version>)systemUnderTest.Clone();
 
                 // Assert
                 actual.AsTest().Must().BeEqualTo(systemUnderTest);
@@ -941,7 +963,7 @@ namespace Naos.Database.Domain.Test
             public static void DeepClone___Should_deep_clone_object___When_called()
             {
                 // Arrange
-                var systemUnderTest = A.Dummy<GetLatestRecordsMetadataOp<Version>>();
+                var systemUnderTest = A.Dummy<GetLatestRecordsMetadataByIdOp<Version, Version>>();
 
                 // Act
                 var actual = systemUnderTest.DeepClone();
@@ -950,16 +972,16 @@ namespace Naos.Database.Domain.Test
                 actual.AsTest().Must().BeEqualTo(systemUnderTest);
                 actual.AsTest().Must().NotBeSameReferenceAs(systemUnderTest);
 
-                if (systemUnderTest.ObjectType == null)
+                if (systemUnderTest.Ids == null)
                 {
-                    actual.ObjectType.AsTest().Must().BeNull();
+                    actual.Ids.AsTest().Must().BeNull();
                 }
-                else if (!actual.ObjectType.GetType().IsValueType)
+                else if (!actual.Ids.GetType().IsValueType)
                 {
                     // When the declared type is a reference type, we still have to check the runtime type.
                     // The object could be a boxed value type, which will fail this asseration because
                     // a deep clone of a value type object is the same object.
-                    actual.ObjectType.AsTest().Must().NotBeSameReferenceAs(systemUnderTest.ObjectType);
+                    actual.Ids.AsTest().Must().NotBeSameReferenceAs(systemUnderTest.Ids);
                 }
 
                 if (systemUnderTest.TagsToMatch == null)
@@ -1003,7 +1025,7 @@ namespace Naos.Database.Domain.Test
             [SuppressMessage("Microsoft.Naming", "CA2204:Literals should be spelled correctly")]
             public static void DeepCloneWith___Should_deep_clone_object_and_replace_the_associated_property_with_the_provided_value___When_called()
             {
-                var propertyNames = new string[] { "ObjectType", "VersionMatchStrategy", "TagsToMatch", "TagMatchStrategy", "RecordNotFoundStrategy", "OrderRecordsBy", "DeprecatedIdTypes" };
+                var propertyNames = new string[] { "Ids", "VersionMatchStrategy", "TagsToMatch", "TagMatchStrategy", "RecordNotFoundStrategy", "OrderRecordsBy", "DeprecatedIdTypes" };
 
                 var scenarios = DeepCloneWithTestScenarios.ValidateAndPrepareForTesting();
 
@@ -1016,12 +1038,12 @@ namespace Naos.Database.Domain.Test
                     }
 
                     // Act
-                    var actual = (GetLatestRecordsMetadataOp<Version>)scenario.DeepCloneWithMethod.Invoke(scenario.SystemUnderTest, new[] { scenario.WithValue });
+                    var actual = (GetLatestRecordsMetadataByIdOp<Version, Version>)scenario.DeepCloneWithMethod.Invoke(scenario.SystemUnderTest, new[] { scenario.WithValue });
 
                     // Assert
                     foreach (var propertyName in propertyNames)
                     {
-                        var propertyInfo = typeof(GetLatestRecordsMetadataOp<Version>).GetPropertyFiltered(propertyName, MemberRelationships.DeclaredOrInherited, MemberOwners.Instance, MemberAccessModifiers.Public);
+                        var propertyInfo = typeof(GetLatestRecordsMetadataByIdOp<Version, Version>).GetPropertyFiltered(propertyName, MemberRelationships.DeclaredOrInherited, MemberOwners.Instance, MemberAccessModifiers.Public);
 
                         var actualPropertyValue = propertyInfo.GetValue(actual);
 
@@ -1083,7 +1105,7 @@ namespace Naos.Database.Domain.Test
             public static void Deserialize___Should_roundtrip_object___When_serializing_to_and_deserializing_from_string_using_ObcBsonSerializer()
             {
                 // Arrange
-                var expected = A.Dummy<GetLatestRecordsMetadataOp<Version>>();
+                var expected = A.Dummy<GetLatestRecordsMetadataByIdOp<Version, Version>>();
 
                 var serializationConfigurationType = SerializationConfigurationTypes.BsonSerializationConfigurationType.ConcreteSerializationConfigurationDerivativeType;
 
@@ -1112,7 +1134,7 @@ namespace Naos.Database.Domain.Test
             public static void Deserialize___Should_roundtrip_object___When_serializing_to_and_deserializing_from_bytes_using_ObcBsonSerializer()
             {
                 // Arrange
-                var expected = A.Dummy<GetLatestRecordsMetadataOp<Version>>();
+                var expected = A.Dummy<GetLatestRecordsMetadataByIdOp<Version, Version>>();
 
                 var serializationConfigurationType = SerializationConfigurationTypes.BsonSerializationConfigurationType.ConcreteSerializationConfigurationDerivativeType;
 
@@ -1141,7 +1163,7 @@ namespace Naos.Database.Domain.Test
             public static void Deserialize___Should_roundtrip_object___When_serializing_to_and_deserializing_from_string_using_ObcJsonSerializer()
             {
                 // Arrange
-                var expected = A.Dummy<GetLatestRecordsMetadataOp<Version>>();
+                var expected = A.Dummy<GetLatestRecordsMetadataByIdOp<Version, Version>>();
 
                 var serializationConfigurationType = SerializationConfigurationTypes.JsonSerializationConfigurationType.ConcreteSerializationConfigurationDerivativeType;
 
@@ -1170,7 +1192,7 @@ namespace Naos.Database.Domain.Test
             public static void Deserialize___Should_roundtrip_object___When_serializing_to_and_deserializing_from_bytes_using_ObcJsonSerializer()
             {
                 // Arrange
-                var expected = A.Dummy<GetLatestRecordsMetadataOp<Version>>();
+                var expected = A.Dummy<GetLatestRecordsMetadataByIdOp<Version, Version>>();
 
                 var serializationConfigurationType = SerializationConfigurationTypes.JsonSerializationConfigurationType.ConcreteSerializationConfigurationDerivativeType;
 
@@ -1204,8 +1226,8 @@ namespace Naos.Database.Domain.Test
             public static void EqualsOperator___Should_return_true___When_both_sides_of_operator_are_null()
             {
                 // Arrange
-                GetLatestRecordsMetadataOp<Version> systemUnderTest1 = null;
-                GetLatestRecordsMetadataOp<Version> systemUnderTest2 = null;
+                GetLatestRecordsMetadataByIdOp<Version, Version> systemUnderTest1 = null;
+                GetLatestRecordsMetadataByIdOp<Version, Version> systemUnderTest2 = null;
 
                 // Act
                 var actual = systemUnderTest1 == systemUnderTest2;
@@ -1235,7 +1257,7 @@ namespace Naos.Database.Domain.Test
                 foreach (var scenario in scenarios)
                 {
                     // Arrange
-                    GetLatestRecordsMetadataOp<Version> systemUnderTest = null;
+                    GetLatestRecordsMetadataByIdOp<Version, Version> systemUnderTest = null;
 
                     // Act
                     var actual1 = systemUnderTest == scenario.ReferenceObject;
@@ -1384,8 +1406,8 @@ namespace Naos.Database.Domain.Test
             public static void NotEqualsOperator___Should_return_false___When_both_sides_of_operator_are_null()
             {
                 // Arrange
-                GetLatestRecordsMetadataOp<Version> systemUnderTest1 = null;
-                GetLatestRecordsMetadataOp<Version> systemUnderTest2 = null;
+                GetLatestRecordsMetadataByIdOp<Version, Version> systemUnderTest1 = null;
+                GetLatestRecordsMetadataByIdOp<Version, Version> systemUnderTest2 = null;
 
                 // Act
                 var actual = systemUnderTest1 != systemUnderTest2;
@@ -1415,7 +1437,7 @@ namespace Naos.Database.Domain.Test
                 foreach (var scenario in scenarios)
                 {
                     // Arrange
-                    GetLatestRecordsMetadataOp<Version> systemUnderTest = null;
+                    GetLatestRecordsMetadataByIdOp<Version, Version> systemUnderTest = null;
 
                     // Act
                     var actual1 = systemUnderTest != scenario.ReferenceObject;
@@ -1847,14 +1869,14 @@ namespace Naos.Database.Domain.Test
             [SuppressMessage("Microsoft.Naming", "CA1725:ParameterNamesShouldMatchBaseDeclaration")]
             [SuppressMessage("Microsoft.Naming", "CA1726:UsePreferredTerms")]
             [SuppressMessage("Microsoft.Naming", "CA2204:Literals should be spelled correctly")]
-            public static void Equals_with_GetLatestRecordsMetadataOp_of_Version___Should_return_false___When_parameter_other_is_null()
+            public static void Equals_with_GetLatestRecordsMetadataByIdOp_of_Version_Version___Should_return_false___When_parameter_other_is_null()
             {
                 var scenarios = EquatableTestScenarios.ValidateAndPrepareForTesting();
 
                 foreach (var scenario in scenarios)
                 {
                     // Arrange
-                    GetLatestRecordsMetadataOp<Version> systemUnderTest = null;
+                    GetLatestRecordsMetadataByIdOp<Version, Version> systemUnderTest = null;
 
                     // Act
                     var actual = scenario.ReferenceObject.Equals(systemUnderTest);
@@ -1878,7 +1900,7 @@ namespace Naos.Database.Domain.Test
             [SuppressMessage("Microsoft.Naming", "CA1725:ParameterNamesShouldMatchBaseDeclaration")]
             [SuppressMessage("Microsoft.Naming", "CA1726:UsePreferredTerms")]
             [SuppressMessage("Microsoft.Naming", "CA2204:Literals should be spelled correctly")]
-            public static void Equals_with_GetLatestRecordsMetadataOp_of_Version___Should_return_true___When_parameter_other_is_same_object()
+            public static void Equals_with_GetLatestRecordsMetadataByIdOp_of_Version_Version___Should_return_true___When_parameter_other_is_same_object()
             {
                 var scenarios = EquatableTestScenarios.ValidateAndPrepareForTesting();
 
@@ -1906,7 +1928,7 @@ namespace Naos.Database.Domain.Test
             [SuppressMessage("Microsoft.Naming", "CA1725:ParameterNamesShouldMatchBaseDeclaration")]
             [SuppressMessage("Microsoft.Naming", "CA1726:UsePreferredTerms")]
             [SuppressMessage("Microsoft.Naming", "CA2204:Literals should be spelled correctly")]
-            public static void Equals_with_GetLatestRecordsMetadataOp_of_Version___Should_return_false___When_parameter_other_is_derived_from_the_same_type_but_is_not_of_the_same_type_as_this_object()
+            public static void Equals_with_GetLatestRecordsMetadataByIdOp_of_Version_Version___Should_return_false___When_parameter_other_is_derived_from_the_same_type_but_is_not_of_the_same_type_as_this_object()
             {
                 var scenarios = EquatableTestScenarios.ValidateAndPrepareForTesting();
 
@@ -1934,7 +1956,7 @@ namespace Naos.Database.Domain.Test
             [SuppressMessage("Microsoft.Naming", "CA1725:ParameterNamesShouldMatchBaseDeclaration")]
             [SuppressMessage("Microsoft.Naming", "CA1726:UsePreferredTerms")]
             [SuppressMessage("Microsoft.Naming", "CA2204:Literals should be spelled correctly")]
-            public static void Equals_with_GetLatestRecordsMetadataOp_of_Version___Should_return_false___When_objects_being_compared_have_different_property_values()
+            public static void Equals_with_GetLatestRecordsMetadataByIdOp_of_Version_Version___Should_return_false___When_objects_being_compared_have_different_property_values()
             {
                 var scenarios = EquatableTestScenarios.ValidateAndPrepareForTesting();
 
@@ -1962,7 +1984,7 @@ namespace Naos.Database.Domain.Test
             [SuppressMessage("Microsoft.Naming", "CA1725:ParameterNamesShouldMatchBaseDeclaration")]
             [SuppressMessage("Microsoft.Naming", "CA1726:UsePreferredTerms")]
             [SuppressMessage("Microsoft.Naming", "CA2204:Literals should be spelled correctly")]
-            public static void Equals_with_GetLatestRecordsMetadataOp_of_Version___Should_return_true___When_objects_being_compared_have_same_property_values()
+            public static void Equals_with_GetLatestRecordsMetadataByIdOp_of_Version_Version___Should_return_true___When_objects_being_compared_have_same_property_values()
             {
                 var scenarios = EquatableTestScenarios.ValidateAndPrepareForTesting();
 

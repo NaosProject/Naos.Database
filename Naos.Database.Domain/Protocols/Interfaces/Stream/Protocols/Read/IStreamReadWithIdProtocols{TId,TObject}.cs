@@ -20,7 +20,7 @@ namespace Naos.Database.Domain
         IGetLatestObjectById<TId, TObject>,
         IGetLatestObjectsById<TId, TObject>,
         IGetLatestRecordById<TId, TObject>,
-        IGetLatestRecordsMetadata<TId, TObject>
+        IGetLatestRecordsMetadataById<TId, TObject>
     {
     }
 
@@ -75,12 +75,12 @@ namespace Naos.Database.Domain
     }
 
     /// <summary>
-    /// Convenience interface for protocol that executes a <see cref="GetLatestRecordsMetadataOp{TId, TObject}" />.
+    /// Convenience interface for protocol that executes a <see cref="GetLatestRecordsMetadataByIdOp{TId, TObject}" />.
     /// </summary>
     /// <typeparam name="TId">The type of the identifier of the object.</typeparam>
     /// <typeparam name="TObject">The type of the object.</typeparam>
-    public interface IGetLatestRecordsMetadata<TId, TObject> :
-        ISyncAndAsyncReturningProtocol<GetLatestRecordsMetadataOp<TId, TObject>, IReadOnlyList<StreamRecordMetadata<TId>>>
+    public interface IGetLatestRecordsMetadataById<TId, TObject> :
+        ISyncAndAsyncReturningProtocol<GetLatestRecordsMetadataByIdOp<TId, TObject>, IReadOnlyList<StreamRecordMetadata<TId>>>
     {
     }
 }

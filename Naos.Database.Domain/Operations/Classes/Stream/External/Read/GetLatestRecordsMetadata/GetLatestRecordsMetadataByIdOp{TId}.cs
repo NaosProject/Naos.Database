@@ -1,5 +1,5 @@
-﻿// --------------------------------------------------------------------------------------------------------------------
-// <copyright file="GetLatestRecordsMetadataOp{TId}.cs" company="Naos Project">
+// --------------------------------------------------------------------------------------------------------------------
+// <copyright file="GetLatestRecordsMetadataByIdOp{TId}.cs" company="Naos Project">
 //    Copyright (c) Naos Project 2019. All rights reserved.
 // </copyright>
 // --------------------------------------------------------------------------------------------------------------------
@@ -12,18 +12,19 @@ namespace Naos.Database.Domain
     using OBeautifulCode.Type;
 
     /// <summary>
-    /// Gets the metadata for the most recent records.
+    /// Gets the most recent records metadata for a specified set of identifiers or for all uniquely identified records in the stream.
     /// </summary>
     /// <remarks>
     /// Returns an empty set if there are no objects meeting the specified filter criteria,
     /// unless <see cref="RecordNotFoundStrategy"/> instructs protocol to throw.
     /// </remarks>
     /// <typeparam name="TId">The type of the identifier of the object.</typeparam>
-    public partial class GetLatestRecordsMetadataOp<TId> : ReturningOperationBase<IReadOnlyList<StreamRecordMetadata<TId>>>
+    public partial class GetLatestRecordsMetadataByIdOp<TId> : ReturningOperationBase<IReadOnlyList<StreamRecordMetadata<TId>>>
     {
         /// <summary>
-        /// Initializes a new instance of the <see cref="GetLatestRecordsMetadataOp{TId}"/> class.
+        /// Initializes a new instance of the <see cref="GetLatestRecordsMetadataByIdOp{TId}"/> class.
         /// </summary>
+        /// <param name="ids">OPTIONAL identifiers of the objects whose latest record metadata to get.  If null or empty then the operation returns the metadata of the most recent record for each unique identifier in the stream.</param>
         /// <param name="objectType">OPTIONAL type of the object to filter on.  DEFAULT is no filter.</param>
         /// <param name="versionMatchStrategy">OPTIONAL strategy to use to filter on the version of the queried types that are applicable to this operation (e.g. object type, object's identifier type).  DEFAULT is no filter (any version is acceptable).</param>
         /// <param name="tagsToMatch">OPTIONAL tags to match.  DEFAULT is no matching on tags.</param>
@@ -31,7 +32,8 @@ namespace Naos.Database.Domain
         /// <param name="recordNotFoundStrategy">OPTIONAL strategy to use when no record(s) are found.  DEFAULT is to return an empty collection.</param>
         /// <param name="orderRecordsBy">OPTIONAL value that specifies how to order the resulting records.  DEFAULT is ascending by internal record identifier.  When the query spans multiple resource locators, only <see cref="OrderRecordsBy.Random"/> is supported because internal record identifiers are not comparable across locators.</param>
         /// <param name="deprecatedIdTypes">OPTIONAL object types used in a record that indicates an identifier deprecation.  DEFAULT is no deprecated types specified.  Please see notes in the constructor of <see cref="RecordFilter"/> for <see cref="RecordFilter.DeprecatedIdTypes"/> for how deprecation works.</param>
-        public GetLatestRecordsMetadataOp(
+        public GetLatestRecordsMetadataByIdOp(
+            IReadOnlyCollection<TId> ids = null,
             TypeRepresentation objectType = null,
             VersionMatchStrategy versionMatchStrategy = VersionMatchStrategy.Any,
             IReadOnlyCollection<NamedValue<string>> tagsToMatch = null,
@@ -47,6 +49,7 @@ namespace Naos.Database.Domain
             orderRecordsBy.MustForArg(nameof(orderRecordsBy)).NotBeEqualTo(OrderRecordsBy.Unknown);
             deprecatedIdTypes.MustForArg(nameof(deprecatedIdTypes)).NotContainAnyNullElementsWhenNotNull();
 
+            this.Ids = ids;
             this.ObjectType = objectType;
             this.VersionMatchStrategy = versionMatchStrategy;
             this.TagsToMatch = tagsToMatch;
@@ -55,6 +58,11 @@ namespace Naos.Database.Domain
             this.OrderRecordsBy = orderRecordsBy;
             this.DeprecatedIdTypes = deprecatedIdTypes;
         }
+
+        /// <summary>
+        /// Gets the identifiers of the objects whose latest record metadata to get.  If null or empty then the operation returns the metadata of the most recent record for each unique identifier in the stream.
+        /// </summary>
+        public IReadOnlyCollection<TId> Ids { get; private set; }
 
         /// <summary>
         /// Gets the type object to filter on or null for no filter.

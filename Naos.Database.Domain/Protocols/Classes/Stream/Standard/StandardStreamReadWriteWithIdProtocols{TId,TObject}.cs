@@ -314,11 +314,12 @@ namespace Naos.Database.Domain
 
         /// <inheritdoc />
         public IReadOnlyList<StreamRecordMetadata<TId>> Execute(
-            GetLatestRecordsMetadataOp<TId, TObject> operation)
+            GetLatestRecordsMetadataByIdOp<TId, TObject> operation)
         {
             operation.MustForArg(nameof(operation)).NotBeNull();
 
-            var delegatedOperation = new GetLatestRecordsMetadataOp<TId>(
+            var delegatedOperation = new GetLatestRecordsMetadataByIdOp<TId>(
+                operation.Ids,
                 typeof(TObject).ToRepresentation(),
                 operation.VersionMatchStrategy,
                 operation.TagsToMatch,
@@ -334,7 +335,7 @@ namespace Naos.Database.Domain
 
         /// <inheritdoc />
         public async Task<IReadOnlyList<StreamRecordMetadata<TId>>> ExecuteAsync(
-            GetLatestRecordsMetadataOp<TId, TObject> operation)
+            GetLatestRecordsMetadataByIdOp<TId, TObject> operation)
         {
             var result = await Task.FromResult(this.Execute(operation));
 

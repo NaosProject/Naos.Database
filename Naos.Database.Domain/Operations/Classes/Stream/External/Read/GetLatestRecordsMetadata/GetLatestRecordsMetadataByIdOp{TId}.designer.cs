@@ -24,15 +24,15 @@ namespace Naos.Database.Domain
     using static global::System.FormattableString;
 
     [Serializable]
-    public partial class GetLatestRecordsMetadataOp<TId> : IModel<GetLatestRecordsMetadataOp<TId>>
+    public partial class GetLatestRecordsMetadataByIdOp<TId> : IModel<GetLatestRecordsMetadataByIdOp<TId>>
     {
         /// <summary>
-        /// Determines whether two objects of type <see cref="GetLatestRecordsMetadataOp{TId}"/> are equal.
+        /// Determines whether two objects of type <see cref="GetLatestRecordsMetadataByIdOp{TId}"/> are equal.
         /// </summary>
         /// <param name="left">The object to the left of the equality operator.</param>
         /// <param name="right">The object to the right of the equality operator.</param>
         /// <returns>true if the two items are equal; otherwise false.</returns>
-        public static bool operator ==(GetLatestRecordsMetadataOp<TId> left, GetLatestRecordsMetadataOp<TId> right)
+        public static bool operator ==(GetLatestRecordsMetadataByIdOp<TId> left, GetLatestRecordsMetadataByIdOp<TId> right)
         {
             if (ReferenceEquals(left, right))
             {
@@ -50,15 +50,15 @@ namespace Naos.Database.Domain
         }
 
         /// <summary>
-        /// Determines whether two objects of type <see cref="GetLatestRecordsMetadataOp{TId}"/> are not equal.
+        /// Determines whether two objects of type <see cref="GetLatestRecordsMetadataByIdOp{TId}"/> are not equal.
         /// </summary>
         /// <param name="left">The object to the left of the equality operator.</param>
         /// <param name="right">The object to the right of the equality operator.</param>
         /// <returns>true if the two items are not equal; otherwise false.</returns>
-        public static bool operator !=(GetLatestRecordsMetadataOp<TId> left, GetLatestRecordsMetadataOp<TId> right) => !(left == right);
+        public static bool operator !=(GetLatestRecordsMetadataByIdOp<TId> left, GetLatestRecordsMetadataByIdOp<TId> right) => !(left == right);
 
         /// <inheritdoc />
-        public bool Equals(GetLatestRecordsMetadataOp<TId> other)
+        public bool Equals(GetLatestRecordsMetadataByIdOp<TId> other)
         {
             if (ReferenceEquals(this, other))
             {
@@ -70,7 +70,8 @@ namespace Naos.Database.Domain
                 return false;
             }
 
-            var result = this.ObjectType.IsEqualTo(other.ObjectType)
+            var result = this.Ids.IsEqualTo(other.Ids)
+                      && this.ObjectType.IsEqualTo(other.ObjectType)
                       && this.VersionMatchStrategy.IsEqualTo(other.VersionMatchStrategy)
                       && this.TagsToMatch.IsEqualTo(other.TagsToMatch)
                       && this.TagMatchStrategy.IsEqualTo(other.TagMatchStrategy)
@@ -82,10 +83,11 @@ namespace Naos.Database.Domain
         }
 
         /// <inheritdoc />
-        public override bool Equals(object obj) => this == (obj as GetLatestRecordsMetadataOp<TId>);
+        public override bool Equals(object obj) => this == (obj as GetLatestRecordsMetadataByIdOp<TId>);
 
         /// <inheritdoc />
         public override int GetHashCode() => HashCodeHelper.Initialize()
+            .Hash(this.Ids)
             .Hash(this.ObjectType)
             .Hash(this.VersionMatchStrategy)
             .Hash(this.TagsToMatch)
@@ -96,13 +98,13 @@ namespace Naos.Database.Domain
             .Value;
 
         /// <inheritdoc />
-        public new GetLatestRecordsMetadataOp<TId> DeepClone() => (GetLatestRecordsMetadataOp<TId>)this.DeepCloneInternal();
+        public new GetLatestRecordsMetadataByIdOp<TId> DeepClone() => (GetLatestRecordsMetadataByIdOp<TId>)this.DeepCloneInternal();
 
         /// <summary>
-        /// Deep clones this object with a new <see cref="ObjectType" />.
+        /// Deep clones this object with a new <see cref="Ids" />.
         /// </summary>
-        /// <param name="objectType">The new <see cref="ObjectType" />.  This object will NOT be deep cloned; it is used as-is.</param>
-        /// <returns>New <see cref="GetLatestRecordsMetadataOp{TId}" /> using the specified <paramref name="objectType" /> for <see cref="ObjectType" /> and a deep clone of every other property.</returns>
+        /// <param name="ids">The new <see cref="Ids" />.  This object will NOT be deep cloned; it is used as-is.</param>
+        /// <returns>New <see cref="GetLatestRecordsMetadataByIdOp{TId}" /> using the specified <paramref name="ids" /> for <see cref="Ids" /> and a deep clone of every other property.</returns>
         [SuppressMessage("Microsoft.Design", "CA1002:DoNotExposeGenericLists")]
         [SuppressMessage("Microsoft.Maintainability", "CA1502:AvoidExcessiveComplexity")]
         [SuppressMessage("Microsoft.Design", "CA1054:UriParametersShouldNotBeStrings")]
@@ -120,9 +122,47 @@ namespace Naos.Database.Domain
         [SuppressMessage("Microsoft.Naming", "CA1726:UsePreferredTerms")]
         [SuppressMessage("Microsoft.Naming", "CA2204:Literals should be spelled correctly")]
         [SuppressMessage("Microsoft.Performance", "CA1822:MarkMembersAsStatic")]
-        public GetLatestRecordsMetadataOp<TId> DeepCloneWithObjectType(TypeRepresentation objectType)
+        public GetLatestRecordsMetadataByIdOp<TId> DeepCloneWithIds(IReadOnlyCollection<TId> ids)
         {
-            var result = new GetLatestRecordsMetadataOp<TId>(
+            var result = new GetLatestRecordsMetadataByIdOp<TId>(
+                                 ids,
+                                 this.ObjectType?.DeepClone(),
+                                 this.VersionMatchStrategy.DeepClone(),
+                                 this.TagsToMatch?.DeepClone(),
+                                 this.TagMatchStrategy.DeepClone(),
+                                 this.RecordNotFoundStrategy.DeepClone(),
+                                 this.OrderRecordsBy.DeepClone(),
+                                 this.DeprecatedIdTypes?.DeepClone());
+
+            return result;
+        }
+
+        /// <summary>
+        /// Deep clones this object with a new <see cref="ObjectType" />.
+        /// </summary>
+        /// <param name="objectType">The new <see cref="ObjectType" />.  This object will NOT be deep cloned; it is used as-is.</param>
+        /// <returns>New <see cref="GetLatestRecordsMetadataByIdOp{TId}" /> using the specified <paramref name="objectType" /> for <see cref="ObjectType" /> and a deep clone of every other property.</returns>
+        [SuppressMessage("Microsoft.Design", "CA1002:DoNotExposeGenericLists")]
+        [SuppressMessage("Microsoft.Maintainability", "CA1502:AvoidExcessiveComplexity")]
+        [SuppressMessage("Microsoft.Design", "CA1054:UriParametersShouldNotBeStrings")]
+        [SuppressMessage("Microsoft.Naming", "CA1702:CompoundWordsShouldBeCasedCorrectly")]
+        [SuppressMessage("Microsoft.Naming", "CA1704:IdentifiersShouldBeSpelledCorrectly")]
+        [SuppressMessage("Microsoft.Naming", "CA1709:IdentifiersShouldBeCasedCorrectly")]
+        [SuppressMessage("Microsoft.Naming", "CA1710:IdentifiersShouldHaveCorrectSuffix")]
+        [SuppressMessage("Microsoft.Naming", "CA1711:IdentifiersShouldNotHaveIncorrectSuffix")]
+        [SuppressMessage("Microsoft.Naming", "CA1715:IdentifiersShouldHaveCorrectPrefix")]
+        [SuppressMessage("Microsoft.Naming", "CA1716:IdentifiersShouldNotMatchKeywords")]
+        [SuppressMessage("Microsoft.Naming", "CA1719:ParameterNamesShouldNotMatchMemberNames")]
+        [SuppressMessage("Microsoft.Naming", "CA1720:IdentifiersShouldNotContainTypeNames")]
+        [SuppressMessage("Microsoft.Naming", "CA1722:IdentifiersShouldNotHaveIncorrectPrefix")]
+        [SuppressMessage("Microsoft.Naming", "CA1725:ParameterNamesShouldMatchBaseDeclaration")]
+        [SuppressMessage("Microsoft.Naming", "CA1726:UsePreferredTerms")]
+        [SuppressMessage("Microsoft.Naming", "CA2204:Literals should be spelled correctly")]
+        [SuppressMessage("Microsoft.Performance", "CA1822:MarkMembersAsStatic")]
+        public GetLatestRecordsMetadataByIdOp<TId> DeepCloneWithObjectType(TypeRepresentation objectType)
+        {
+            var result = new GetLatestRecordsMetadataByIdOp<TId>(
+                                 this.Ids?.DeepClone(),
                                  objectType,
                                  this.VersionMatchStrategy.DeepClone(),
                                  this.TagsToMatch?.DeepClone(),
@@ -138,7 +178,7 @@ namespace Naos.Database.Domain
         /// Deep clones this object with a new <see cref="VersionMatchStrategy" />.
         /// </summary>
         /// <param name="versionMatchStrategy">The new <see cref="VersionMatchStrategy" />.  This object will NOT be deep cloned; it is used as-is.</param>
-        /// <returns>New <see cref="GetLatestRecordsMetadataOp{TId}" /> using the specified <paramref name="versionMatchStrategy" /> for <see cref="VersionMatchStrategy" /> and a deep clone of every other property.</returns>
+        /// <returns>New <see cref="GetLatestRecordsMetadataByIdOp{TId}" /> using the specified <paramref name="versionMatchStrategy" /> for <see cref="VersionMatchStrategy" /> and a deep clone of every other property.</returns>
         [SuppressMessage("Microsoft.Design", "CA1002:DoNotExposeGenericLists")]
         [SuppressMessage("Microsoft.Maintainability", "CA1502:AvoidExcessiveComplexity")]
         [SuppressMessage("Microsoft.Design", "CA1054:UriParametersShouldNotBeStrings")]
@@ -156,9 +196,10 @@ namespace Naos.Database.Domain
         [SuppressMessage("Microsoft.Naming", "CA1726:UsePreferredTerms")]
         [SuppressMessage("Microsoft.Naming", "CA2204:Literals should be spelled correctly")]
         [SuppressMessage("Microsoft.Performance", "CA1822:MarkMembersAsStatic")]
-        public GetLatestRecordsMetadataOp<TId> DeepCloneWithVersionMatchStrategy(VersionMatchStrategy versionMatchStrategy)
+        public GetLatestRecordsMetadataByIdOp<TId> DeepCloneWithVersionMatchStrategy(VersionMatchStrategy versionMatchStrategy)
         {
-            var result = new GetLatestRecordsMetadataOp<TId>(
+            var result = new GetLatestRecordsMetadataByIdOp<TId>(
+                                 this.Ids?.DeepClone(),
                                  this.ObjectType?.DeepClone(),
                                  versionMatchStrategy,
                                  this.TagsToMatch?.DeepClone(),
@@ -174,7 +215,7 @@ namespace Naos.Database.Domain
         /// Deep clones this object with a new <see cref="TagsToMatch" />.
         /// </summary>
         /// <param name="tagsToMatch">The new <see cref="TagsToMatch" />.  This object will NOT be deep cloned; it is used as-is.</param>
-        /// <returns>New <see cref="GetLatestRecordsMetadataOp{TId}" /> using the specified <paramref name="tagsToMatch" /> for <see cref="TagsToMatch" /> and a deep clone of every other property.</returns>
+        /// <returns>New <see cref="GetLatestRecordsMetadataByIdOp{TId}" /> using the specified <paramref name="tagsToMatch" /> for <see cref="TagsToMatch" /> and a deep clone of every other property.</returns>
         [SuppressMessage("Microsoft.Design", "CA1002:DoNotExposeGenericLists")]
         [SuppressMessage("Microsoft.Maintainability", "CA1502:AvoidExcessiveComplexity")]
         [SuppressMessage("Microsoft.Design", "CA1054:UriParametersShouldNotBeStrings")]
@@ -192,9 +233,10 @@ namespace Naos.Database.Domain
         [SuppressMessage("Microsoft.Naming", "CA1726:UsePreferredTerms")]
         [SuppressMessage("Microsoft.Naming", "CA2204:Literals should be spelled correctly")]
         [SuppressMessage("Microsoft.Performance", "CA1822:MarkMembersAsStatic")]
-        public GetLatestRecordsMetadataOp<TId> DeepCloneWithTagsToMatch(IReadOnlyCollection<NamedValue<string>> tagsToMatch)
+        public GetLatestRecordsMetadataByIdOp<TId> DeepCloneWithTagsToMatch(IReadOnlyCollection<NamedValue<string>> tagsToMatch)
         {
-            var result = new GetLatestRecordsMetadataOp<TId>(
+            var result = new GetLatestRecordsMetadataByIdOp<TId>(
+                                 this.Ids?.DeepClone(),
                                  this.ObjectType?.DeepClone(),
                                  this.VersionMatchStrategy.DeepClone(),
                                  tagsToMatch,
@@ -210,7 +252,7 @@ namespace Naos.Database.Domain
         /// Deep clones this object with a new <see cref="TagMatchStrategy" />.
         /// </summary>
         /// <param name="tagMatchStrategy">The new <see cref="TagMatchStrategy" />.  This object will NOT be deep cloned; it is used as-is.</param>
-        /// <returns>New <see cref="GetLatestRecordsMetadataOp{TId}" /> using the specified <paramref name="tagMatchStrategy" /> for <see cref="TagMatchStrategy" /> and a deep clone of every other property.</returns>
+        /// <returns>New <see cref="GetLatestRecordsMetadataByIdOp{TId}" /> using the specified <paramref name="tagMatchStrategy" /> for <see cref="TagMatchStrategy" /> and a deep clone of every other property.</returns>
         [SuppressMessage("Microsoft.Design", "CA1002:DoNotExposeGenericLists")]
         [SuppressMessage("Microsoft.Maintainability", "CA1502:AvoidExcessiveComplexity")]
         [SuppressMessage("Microsoft.Design", "CA1054:UriParametersShouldNotBeStrings")]
@@ -228,9 +270,10 @@ namespace Naos.Database.Domain
         [SuppressMessage("Microsoft.Naming", "CA1726:UsePreferredTerms")]
         [SuppressMessage("Microsoft.Naming", "CA2204:Literals should be spelled correctly")]
         [SuppressMessage("Microsoft.Performance", "CA1822:MarkMembersAsStatic")]
-        public GetLatestRecordsMetadataOp<TId> DeepCloneWithTagMatchStrategy(TagMatchStrategy tagMatchStrategy)
+        public GetLatestRecordsMetadataByIdOp<TId> DeepCloneWithTagMatchStrategy(TagMatchStrategy tagMatchStrategy)
         {
-            var result = new GetLatestRecordsMetadataOp<TId>(
+            var result = new GetLatestRecordsMetadataByIdOp<TId>(
+                                 this.Ids?.DeepClone(),
                                  this.ObjectType?.DeepClone(),
                                  this.VersionMatchStrategy.DeepClone(),
                                  this.TagsToMatch?.DeepClone(),
@@ -246,7 +289,7 @@ namespace Naos.Database.Domain
         /// Deep clones this object with a new <see cref="RecordNotFoundStrategy" />.
         /// </summary>
         /// <param name="recordNotFoundStrategy">The new <see cref="RecordNotFoundStrategy" />.  This object will NOT be deep cloned; it is used as-is.</param>
-        /// <returns>New <see cref="GetLatestRecordsMetadataOp{TId}" /> using the specified <paramref name="recordNotFoundStrategy" /> for <see cref="RecordNotFoundStrategy" /> and a deep clone of every other property.</returns>
+        /// <returns>New <see cref="GetLatestRecordsMetadataByIdOp{TId}" /> using the specified <paramref name="recordNotFoundStrategy" /> for <see cref="RecordNotFoundStrategy" /> and a deep clone of every other property.</returns>
         [SuppressMessage("Microsoft.Design", "CA1002:DoNotExposeGenericLists")]
         [SuppressMessage("Microsoft.Maintainability", "CA1502:AvoidExcessiveComplexity")]
         [SuppressMessage("Microsoft.Design", "CA1054:UriParametersShouldNotBeStrings")]
@@ -264,9 +307,10 @@ namespace Naos.Database.Domain
         [SuppressMessage("Microsoft.Naming", "CA1726:UsePreferredTerms")]
         [SuppressMessage("Microsoft.Naming", "CA2204:Literals should be spelled correctly")]
         [SuppressMessage("Microsoft.Performance", "CA1822:MarkMembersAsStatic")]
-        public GetLatestRecordsMetadataOp<TId> DeepCloneWithRecordNotFoundStrategy(RecordNotFoundStrategy recordNotFoundStrategy)
+        public GetLatestRecordsMetadataByIdOp<TId> DeepCloneWithRecordNotFoundStrategy(RecordNotFoundStrategy recordNotFoundStrategy)
         {
-            var result = new GetLatestRecordsMetadataOp<TId>(
+            var result = new GetLatestRecordsMetadataByIdOp<TId>(
+                                 this.Ids?.DeepClone(),
                                  this.ObjectType?.DeepClone(),
                                  this.VersionMatchStrategy.DeepClone(),
                                  this.TagsToMatch?.DeepClone(),
@@ -282,7 +326,7 @@ namespace Naos.Database.Domain
         /// Deep clones this object with a new <see cref="OrderRecordsBy" />.
         /// </summary>
         /// <param name="orderRecordsBy">The new <see cref="OrderRecordsBy" />.  This object will NOT be deep cloned; it is used as-is.</param>
-        /// <returns>New <see cref="GetLatestRecordsMetadataOp{TId}" /> using the specified <paramref name="orderRecordsBy" /> for <see cref="OrderRecordsBy" /> and a deep clone of every other property.</returns>
+        /// <returns>New <see cref="GetLatestRecordsMetadataByIdOp{TId}" /> using the specified <paramref name="orderRecordsBy" /> for <see cref="OrderRecordsBy" /> and a deep clone of every other property.</returns>
         [SuppressMessage("Microsoft.Design", "CA1002:DoNotExposeGenericLists")]
         [SuppressMessage("Microsoft.Maintainability", "CA1502:AvoidExcessiveComplexity")]
         [SuppressMessage("Microsoft.Design", "CA1054:UriParametersShouldNotBeStrings")]
@@ -300,9 +344,10 @@ namespace Naos.Database.Domain
         [SuppressMessage("Microsoft.Naming", "CA1726:UsePreferredTerms")]
         [SuppressMessage("Microsoft.Naming", "CA2204:Literals should be spelled correctly")]
         [SuppressMessage("Microsoft.Performance", "CA1822:MarkMembersAsStatic")]
-        public GetLatestRecordsMetadataOp<TId> DeepCloneWithOrderRecordsBy(OrderRecordsBy orderRecordsBy)
+        public GetLatestRecordsMetadataByIdOp<TId> DeepCloneWithOrderRecordsBy(OrderRecordsBy orderRecordsBy)
         {
-            var result = new GetLatestRecordsMetadataOp<TId>(
+            var result = new GetLatestRecordsMetadataByIdOp<TId>(
+                                 this.Ids?.DeepClone(),
                                  this.ObjectType?.DeepClone(),
                                  this.VersionMatchStrategy.DeepClone(),
                                  this.TagsToMatch?.DeepClone(),
@@ -318,7 +363,7 @@ namespace Naos.Database.Domain
         /// Deep clones this object with a new <see cref="DeprecatedIdTypes" />.
         /// </summary>
         /// <param name="deprecatedIdTypes">The new <see cref="DeprecatedIdTypes" />.  This object will NOT be deep cloned; it is used as-is.</param>
-        /// <returns>New <see cref="GetLatestRecordsMetadataOp{TId}" /> using the specified <paramref name="deprecatedIdTypes" /> for <see cref="DeprecatedIdTypes" /> and a deep clone of every other property.</returns>
+        /// <returns>New <see cref="GetLatestRecordsMetadataByIdOp{TId}" /> using the specified <paramref name="deprecatedIdTypes" /> for <see cref="DeprecatedIdTypes" /> and a deep clone of every other property.</returns>
         [SuppressMessage("Microsoft.Design", "CA1002:DoNotExposeGenericLists")]
         [SuppressMessage("Microsoft.Maintainability", "CA1502:AvoidExcessiveComplexity")]
         [SuppressMessage("Microsoft.Design", "CA1054:UriParametersShouldNotBeStrings")]
@@ -336,9 +381,10 @@ namespace Naos.Database.Domain
         [SuppressMessage("Microsoft.Naming", "CA1726:UsePreferredTerms")]
         [SuppressMessage("Microsoft.Naming", "CA2204:Literals should be spelled correctly")]
         [SuppressMessage("Microsoft.Performance", "CA1822:MarkMembersAsStatic")]
-        public GetLatestRecordsMetadataOp<TId> DeepCloneWithDeprecatedIdTypes(IReadOnlyCollection<TypeRepresentation> deprecatedIdTypes)
+        public GetLatestRecordsMetadataByIdOp<TId> DeepCloneWithDeprecatedIdTypes(IReadOnlyCollection<TypeRepresentation> deprecatedIdTypes)
         {
-            var result = new GetLatestRecordsMetadataOp<TId>(
+            var result = new GetLatestRecordsMetadataByIdOp<TId>(
+                                 this.Ids?.DeepClone(),
                                  this.ObjectType?.DeepClone(),
                                  this.VersionMatchStrategy.DeepClone(),
                                  this.TagsToMatch?.DeepClone(),
@@ -354,7 +400,8 @@ namespace Naos.Database.Domain
         [SuppressMessage("Microsoft.Maintainability", "CA1502:AvoidExcessiveComplexity")]
         protected override OperationBase DeepCloneInternal()
         {
-            var result = new GetLatestRecordsMetadataOp<TId>(
+            var result = new GetLatestRecordsMetadataByIdOp<TId>(
+                                 this.Ids?.DeepClone(),
                                  this.ObjectType?.DeepClone(),
                                  this.VersionMatchStrategy.DeepClone(),
                                  this.TagsToMatch?.DeepClone(),
@@ -370,7 +417,7 @@ namespace Naos.Database.Domain
         [SuppressMessage("Microsoft.Maintainability", "CA1502:AvoidExcessiveComplexity")]
         public override string ToString()
         {
-            var result = Invariant($"Naos.Database.Domain.{this.GetType().ToStringReadable()}: ObjectType = {this.ObjectType?.ToString() ?? "<null>"}, VersionMatchStrategy = {this.VersionMatchStrategy.ToString() ?? "<null>"}, TagsToMatch = {this.TagsToMatch?.ToString() ?? "<null>"}, TagMatchStrategy = {this.TagMatchStrategy.ToString() ?? "<null>"}, RecordNotFoundStrategy = {this.RecordNotFoundStrategy.ToString() ?? "<null>"}, OrderRecordsBy = {this.OrderRecordsBy.ToString() ?? "<null>"}, DeprecatedIdTypes = {this.DeprecatedIdTypes?.ToString() ?? "<null>"}.");
+            var result = Invariant($"Naos.Database.Domain.{this.GetType().ToStringReadable()}: Ids = {this.Ids?.ToString() ?? "<null>"}, ObjectType = {this.ObjectType?.ToString() ?? "<null>"}, VersionMatchStrategy = {this.VersionMatchStrategy.ToString() ?? "<null>"}, TagsToMatch = {this.TagsToMatch?.ToString() ?? "<null>"}, TagMatchStrategy = {this.TagMatchStrategy.ToString() ?? "<null>"}, RecordNotFoundStrategy = {this.RecordNotFoundStrategy.ToString() ?? "<null>"}, OrderRecordsBy = {this.OrderRecordsBy.ToString() ?? "<null>"}, DeprecatedIdTypes = {this.DeprecatedIdTypes?.ToString() ?? "<null>"}.");
 
             return result;
         }
@@ -415,6 +462,13 @@ namespace Naos.Database.Domain
             void ValidateProperties()
             {
                 IReadOnlyList<ValidationFailure> localValidationFailures;
+
+                localValidationFailures = ValidatableExtensions.GetValidationFailures(this.Ids, options, propertyPathTracker, nameof(this.Ids));
+                result.AddRange(localValidationFailures);
+                if (stopOnFirstObjectWithFailures && result.Any())
+                {
+                    return;
+                }
 
                 localValidationFailures = ValidatableExtensions.GetValidationFailures(this.ObjectType, options, propertyPathTracker, nameof(this.ObjectType));
                 result.AddRange(localValidationFailures);

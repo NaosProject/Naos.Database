@@ -273,13 +273,13 @@
     <Compile Include=".recipes\OBeautifulCode.Type\TypeDummyFactory.designer.cs" />
     <Compile Include=".recipes\OBeautifulCode.Type\TypeExtensions.cs" />
     <Compile Include="ConsoleAbstraction.cs" />
-    <Compile Include="Operations\Classes\Stream\External\Read\GetLatestRecordsMetadata\GetLatestRecordsMetadataOp{TId,TObject}Test.cs" />
-    <Compile Include="Operations\Classes\Stream\External\Read\GetLatestRecordsMetadata\GetLatestRecordsMetadataOp{TId,TObject}Test.designer.cs">
-      <DependentUpon>GetLatestRecordsMetadataOp{TId,TObject}Test.cs</DependentUpon>
+    <Compile Include="Operations\Classes\Stream\External\Read\GetLatestRecordsMetadata\GetLatestRecordsMetadataByIdOp{TId,TObject}Test.cs" />
+    <Compile Include="Operations\Classes\Stream\External\Read\GetLatestRecordsMetadata\GetLatestRecordsMetadataByIdOp{TId,TObject}Test.designer.cs">
+      <DependentUpon>GetLatestRecordsMetadataByIdOp{TId,TObject}Test.cs</DependentUpon>
     </Compile>
-    <Compile Include="Operations\Classes\Stream\External\Read\GetLatestRecordsMetadata\GetLatestRecordsMetadataOp{TId}Test.cs" />
-    <Compile Include="Operations\Classes\Stream\External\Read\GetLatestRecordsMetadata\GetLatestRecordsMetadataOp{TId}Test.designer.cs">
-      <DependentUpon>GetLatestRecordsMetadataOp{TId}Test.cs</DependentUpon>
+    <Compile Include="Operations\Classes\Stream\External\Read\GetLatestRecordsMetadata\GetLatestRecordsMetadataByIdOp{TId}Test.cs" />
+    <Compile Include="Operations\Classes\Stream\External\Read\GetLatestRecordsMetadata\GetLatestRecordsMetadataByIdOp{TId}Test.designer.cs">
+      <DependentUpon>GetLatestRecordsMetadataByIdOp{TId}Test.cs</DependentUpon>
     </Compile>
     <Compile Include="Models\Classes\Stream\Handling\WaitOneRetryStrategy\InfiniteWaitOneRetryStrategyTest.cs" />
     <Compile Include="Models\Classes\Stream\Handling\WaitOneRetryStrategy\InfiniteWaitOneRetryStrategyTest.designer.cs">

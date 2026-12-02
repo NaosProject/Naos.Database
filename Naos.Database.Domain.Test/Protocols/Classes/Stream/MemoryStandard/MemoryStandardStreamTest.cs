@@ -2109,7 +2109,7 @@ namespace Naos.Database.Domain.Test.MemoryStream
         }
 
         [Fact]
-        public static void GetLatestRecordsMetadata_TId___Should_return_metadata_of_latest_record_for_each_id_of_type_TId___When_ObjectType_not_specified()
+        public static void GetLatestRecordsMetadataById_TId___Should_return_metadata_of_latest_record_for_each_id_of_type_TId___When_ObjectType_not_specified()
         {
             // Arrange
             var stream = BuildCreatedStream();
@@ -2131,7 +2131,7 @@ namespace Naos.Database.Domain.Test.MemoryStream
                 GetMetadata(stream, id3, 5),
             };
 
-            var operation = new GetLatestRecordsMetadataOp<string>();
+            var operation = new GetLatestRecordsMetadataByIdOp<string>();
 
             // Act
             var actual = stream.GetStreamReadingWithIdProtocols<string>().Execute(operation);
@@ -2141,7 +2141,7 @@ namespace Naos.Database.Domain.Test.MemoryStream
         }
 
         [Fact]
-        public static void GetLatestRecordsMetadata_TId___Should_return_metadata_of_latest_record_of_ObjectType_for_each_id___When_ObjectType_specified_and_later_records_of_other_types_exist()
+        public static void GetLatestRecordsMetadataById_TId___Should_return_metadata_of_latest_record_of_ObjectType_for_each_id___When_ObjectType_specified_and_later_records_of_other_types_exist()
         {
             // Arrange
             var stream = BuildCreatedStream();
@@ -2162,7 +2162,7 @@ namespace Naos.Database.Domain.Test.MemoryStream
                 GetMetadata(stream, id1, 3),
             };
 
-            var operation = new GetLatestRecordsMetadataOp<string>(objectType: typeof(NamedResourceLocator).ToRepresentation());
+            var operation = new GetLatestRecordsMetadataByIdOp<string>(objectType: typeof(NamedResourceLocator).ToRepresentation());
 
             // Act
             var actual = stream.GetStreamReadingWithIdProtocols<string>().Execute(operation);
@@ -2172,7 +2172,118 @@ namespace Naos.Database.Domain.Test.MemoryStream
         }
 
         [Fact]
-        public static void GetLatestRecordsMetadata_TId___Should_not_return_metadata_for_deprecated_ids___When_DeprecatedIdTypes_specified()
+        public static void GetLatestRecordsMetadataById_TId___Should_return_metadata_of_latest_record_for_only_the_specified_ids_having_records___When_ids_specified()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var id1 = "id-1";
+            var id2 = "id-2";
+            var id3 = "id-3";
+            var unusedId = "id-4";
+
+            stream.PutWithId(id1, A.Dummy<NamedResourceLocator>());
+            stream.PutWithId(id2, A.Dummy<NamedResourceLocator>());
+            stream.PutWithId(id3, A.Dummy<NamedResourceLocator>());
+            stream.PutWithId(id1, A.Dummy<MyObject>());
+
+            var expected = new[]
+            {
+                GetMetadata(stream, id3, 3),
+                GetMetadata(stream, id1, 4),
+            };
+
+            var operation = new GetLatestRecordsMetadataByIdOp<string>(new[] { id1, id3, unusedId });
+
+            // Act
+            var actual = stream.GetStreamReadingWithIdProtocols<string>().Execute(operation);
+
+            // Assert
+            actual.AsTest().Must().BeSequenceEqualTo(expected);
+        }
+
+        [Fact]
+        public static void GetLatestRecordsMetadataById_TId___Should_return_metadata_of_latest_record_of_ObjectType_for_only_the_specified_ids___When_ids_and_ObjectType_specified()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var id1 = "id-1";
+            var id2 = "id-2";
+            var id3 = "id-3";
+
+            stream.PutWithId(id1, A.Dummy<NamedResourceLocator>());
+            stream.PutWithId(id2, A.Dummy<NamedResourceLocator>());
+            stream.PutWithId(id3, A.Dummy<NamedResourceLocator>());
+            stream.PutWithId(id1, A.Dummy<MyObject>());
+            stream.PutWithId(id2, A.Dummy<MyObject>());
+
+            var expected = new[]
+            {
+                GetMetadata(stream, id1, 1),
+                GetMetadata(stream, id3, 3),
+            };
+
+            var operation = new GetLatestRecordsMetadataByIdOp<string>(
+                new[] { id1, id3 },
+                objectType: typeof(NamedResourceLocator).ToRepresentation());
+
+            // Act
+            var actual = stream.GetStreamReadingWithIdProtocols<string>().Execute(operation);
+
+            // Assert
+            actual.AsTest().Must().BeSequenceEqualTo(expected);
+        }
+
+        [Fact]
+        public static void GetLatestRecordsMetadataById_TId___Should_return_metadata_of_latest_record_for_each_id_in_the_stream___When_ids_is_empty()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var id1 = "id-1";
+            var id2 = "id-2";
+
+            stream.PutWithId(id1, A.Dummy<NamedResourceLocator>());
+            stream.PutWithId(id2, A.Dummy<NamedResourceLocator>());
+            stream.PutWithId(id1, A.Dummy<NamedResourceLocator>());
+
+            var expected = new[]
+            {
+                GetMetadata(stream, id2, 2),
+                GetMetadata(stream, id1, 3),
+            };
+
+            var operation = new GetLatestRecordsMetadataByIdOp<string>(new List<string>());
+
+            // Act
+            var actual = stream.GetStreamReadingWithIdProtocols<string>().Execute(operation);
+
+            // Assert
+            actual.AsTest().Must().BeSequenceEqualTo(expected);
+        }
+
+        [Fact]
+        public static void GetLatestRecordsMetadataById_TId___Should_throw_InvalidOperationException___When_none_of_the_specified_ids_have_records_and_RecordNotFoundStrategy_is_Throw()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            stream.PutWithId("id-1", A.Dummy<NamedResourceLocator>());
+
+            var operation = new GetLatestRecordsMetadataByIdOp<string>(
+                new[] { "id-2", "id-3" },
+                recordNotFoundStrategy: RecordNotFoundStrategy.Throw);
+
+            // Act
+            var actual = Record.Exception(() => stream.GetStreamReadingWithIdProtocols<string>().Execute(operation));
+
+            // Assert
+            actual.AsTest().Must().BeOfType<InvalidOperationException>();
+        }
+
+        [Fact]
+        public static void GetLatestRecordsMetadataById_TId___Should_not_return_metadata_for_deprecated_ids___When_DeprecatedIdTypes_specified()
         {
             // Arrange
             var stream = BuildCreatedStream();
@@ -2196,10 +2307,10 @@ namespace Naos.Database.Domain.Test.MemoryStream
                 GetMetadata(stream, id3, 6),
             };
 
-            var operation1 = new GetLatestRecordsMetadataOp<string>(
+            var operation1 = new GetLatestRecordsMetadataByIdOp<string>(
                 deprecatedIdTypes: deprecatedIdTypes);
 
-            var operation2 = new GetLatestRecordsMetadataOp<string>(
+            var operation2 = new GetLatestRecordsMetadataByIdOp<string>(
                 objectType: typeof(NamedResourceLocator).ToRepresentation(),
                 deprecatedIdTypes: deprecatedIdTypes);
 
@@ -2213,7 +2324,7 @@ namespace Naos.Database.Domain.Test.MemoryStream
         }
 
         [Fact]
-        public static void GetLatestRecordsMetadata_TId___Should_return_metadata_of_latest_records_that_survive_filtering___When_tags_and_DeprecatedIdTypes_specified()
+        public static void GetLatestRecordsMetadataById_TId___Should_return_metadata_of_latest_records_that_survive_filtering___When_tags_and_DeprecatedIdTypes_specified()
         {
             // Arrange
             var stream = BuildCreatedStream();
@@ -2250,11 +2361,11 @@ namespace Naos.Database.Domain.Test.MemoryStream
                 GetMetadata(stream, id3, 3),
             };
 
-            var operation1 = new GetLatestRecordsMetadataOp<string>(
+            var operation1 = new GetLatestRecordsMetadataByIdOp<string>(
                 tagsToMatch: tags,
                 deprecatedIdTypes: deprecatedIdTypes);
 
-            var operation2 = new GetLatestRecordsMetadataOp<string>(
+            var operation2 = new GetLatestRecordsMetadataByIdOp<string>(
                 objectType: typeof(NamedResourceLocator).ToRepresentation(),
                 tagsToMatch: tags,
                 deprecatedIdTypes: deprecatedIdTypes);
@@ -2269,7 +2380,7 @@ namespace Naos.Database.Domain.Test.MemoryStream
         }
 
         [Fact]
-        public static void GetLatestRecordsMetadata_TId___Should_return_metadata_in_descending_order___When_OrderRecordsBy_is_InternalRecordIdDescending()
+        public static void GetLatestRecordsMetadataById_TId___Should_return_metadata_in_descending_order___When_OrderRecordsBy_is_InternalRecordIdDescending()
         {
             // Arrange
             var stream = BuildCreatedStream();
@@ -2290,7 +2401,7 @@ namespace Naos.Database.Domain.Test.MemoryStream
                 GetMetadata(stream, id2, 2),
             };
 
-            var operation = new GetLatestRecordsMetadataOp<string>(orderRecordsBy: OrderRecordsBy.InternalRecordIdDescending);
+            var operation = new GetLatestRecordsMetadataByIdOp<string>(orderRecordsBy: OrderRecordsBy.InternalRecordIdDescending);
 
             // Act
             var actual = stream.GetStreamReadingWithIdProtocols<string>().Execute(operation);
@@ -2300,14 +2411,14 @@ namespace Naos.Database.Domain.Test.MemoryStream
         }
 
         [Fact]
-        public static void GetLatestRecordsMetadata_TId___Should_return_empty_collection___When_no_records_found_and_RecordNotFoundStrategy_is_ReturnDefault()
+        public static void GetLatestRecordsMetadataById_TId___Should_return_empty_collection___When_no_records_found_and_RecordNotFoundStrategy_is_ReturnDefault()
         {
             // Arrange
             var stream = BuildCreatedStream();
 
             stream.PutWithId("id-1", A.Dummy<NamedResourceLocator>());
 
-            var operation = new GetLatestRecordsMetadataOp<string>(
+            var operation = new GetLatestRecordsMetadataByIdOp<string>(
                 objectType: typeof(MyObject).ToRepresentation(),
                 recordNotFoundStrategy: RecordNotFoundStrategy.ReturnDefault);
 
@@ -2319,12 +2430,12 @@ namespace Naos.Database.Domain.Test.MemoryStream
         }
 
         [Fact]
-        public static void GetLatestRecordsMetadata_TId___Should_throw_InvalidOperationException___When_stream_is_empty_and_RecordNotFoundStrategy_is_Throw()
+        public static void GetLatestRecordsMetadataById_TId___Should_throw_InvalidOperationException___When_stream_is_empty_and_RecordNotFoundStrategy_is_Throw()
         {
             // Arrange
             var stream = BuildCreatedStream();
 
-            var operation = new GetLatestRecordsMetadataOp<string>(recordNotFoundStrategy: RecordNotFoundStrategy.Throw);
+            var operation = new GetLatestRecordsMetadataByIdOp<string>(recordNotFoundStrategy: RecordNotFoundStrategy.Throw);
 
             // Act
             var actual = Record.Exception(() => stream.GetStreamReadingWithIdProtocols<string>().Execute(operation));
@@ -2334,7 +2445,7 @@ namespace Naos.Database.Domain.Test.MemoryStream
         }
 
         [Fact]
-        public static void GetLatestRecordsMetadata_TId___Should_throw_InvalidOperationException___When_all_records_are_filtered_out_and_RecordNotFoundStrategy_is_Throw()
+        public static void GetLatestRecordsMetadataById_TId___Should_throw_InvalidOperationException___When_all_records_are_filtered_out_and_RecordNotFoundStrategy_is_Throw()
         {
             // Arrange
             var stream = BuildCreatedStream();
@@ -2342,7 +2453,7 @@ namespace Naos.Database.Domain.Test.MemoryStream
             stream.PutWithId("id-1", A.Dummy<NamedResourceLocator>());
             stream.PutWithId("id-1", new IdDeprecatedEvent<NamedResourceLocator>(DateTime.UtcNow));
 
-            var operation = new GetLatestRecordsMetadataOp<string>(
+            var operation = new GetLatestRecordsMetadataByIdOp<string>(
                 recordNotFoundStrategy: RecordNotFoundStrategy.Throw,
                 deprecatedIdTypes: new[] { typeof(IdDeprecatedEvent<NamedResourceLocator>).ToRepresentation() });
 
@@ -2354,7 +2465,7 @@ namespace Naos.Database.Domain.Test.MemoryStream
         }
 
         [Fact]
-        public static async Task GetLatestRecordsMetadata_TId_TObject___Should_return_metadata_of_latest_record_of_type_TObject_for_each_id_of_type_TId___When_called()
+        public static async Task GetLatestRecordsMetadataById_TId_TObject___Should_return_metadata_of_latest_record_of_type_TObject_for_each_id_of_type_TId___When_called()
         {
             // Arrange
             var stream = BuildCreatedStream();
@@ -2377,8 +2488,8 @@ namespace Naos.Database.Domain.Test.MemoryStream
             };
 
             // Act
-            var actual1 = stream.GetLatestRecordsMetadata<string, NamedResourceLocator>();
-            var actual2 = await stream.GetLatestRecordsMetadataAsync<string, NamedResourceLocator>();
+            var actual1 = stream.GetLatestRecordsMetadataById<string, NamedResourceLocator>();
+            var actual2 = await stream.GetLatestRecordsMetadataByIdAsync<string, NamedResourceLocator>();
 
             // Assert
             actual1.AsTest().Must().BeSequenceEqualTo(expected);
@@ -2386,7 +2497,42 @@ namespace Naos.Database.Domain.Test.MemoryStream
         }
 
         [Fact]
-        public static void GetLatestRecordsMetadata_TId_TObject___Should_return_same_result_as_GetLatestRecordsMetadata_TId_with_ObjectType___When_called()
+        public static async Task GetLatestRecordsMetadataById_TId_TObject___Should_return_metadata_of_latest_record_of_type_TObject_for_only_the_specified_ids___When_ids_specified()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var id1 = "id-1";
+            var id2 = "id-2";
+            var id3 = "id-3";
+            var unusedId = "id-4";
+
+            stream.PutWithId(id1, A.Dummy<NamedResourceLocator>());
+            stream.PutWithId(id2, A.Dummy<NamedResourceLocator>());
+            stream.PutWithId(id3, A.Dummy<NamedResourceLocator>());
+            stream.PutWithId(id1, A.Dummy<NamedResourceLocator>());
+            stream.PutWithId(id1, A.Dummy<MyObject>());
+            stream.PutWithId(id3, A.Dummy<MyObject>());
+
+            var ids = new[] { id1, id3, unusedId };
+
+            var expected = new[]
+            {
+                GetMetadata(stream, id3, 3),
+                GetMetadata(stream, id1, 4),
+            };
+
+            // Act
+            var actual1 = stream.GetLatestRecordsMetadataById<string, NamedResourceLocator>(ids);
+            var actual2 = await stream.GetLatestRecordsMetadataByIdAsync<string, NamedResourceLocator>(ids);
+
+            // Assert
+            actual1.AsTest().Must().BeSequenceEqualTo(expected);
+            actual2.AsTest().Must().BeSequenceEqualTo(expected);
+        }
+
+        [Fact]
+        public static void GetLatestRecordsMetadataById_TId_TObject___Should_return_same_result_as_GetLatestRecordsMetadataById_TId_with_ObjectType___When_called()
         {
             // Arrange
             var stream = BuildCreatedStream();
@@ -2400,12 +2546,12 @@ namespace Naos.Database.Domain.Test.MemoryStream
             stream.PutWithId("id-2", A.Dummy<NamedResourceLocator>(), tags: tags);
 
             var expected = stream.GetStreamReadingWithIdProtocols<string>().Execute(
-                new GetLatestRecordsMetadataOp<string>(
+                new GetLatestRecordsMetadataByIdOp<string>(
                     objectType: typeof(NamedResourceLocator).ToRepresentation(),
                     tagsToMatch: tags,
                     orderRecordsBy: OrderRecordsBy.InternalRecordIdDescending));
 
-            var operation = new GetLatestRecordsMetadataOp<string, NamedResourceLocator>(
+            var operation = new GetLatestRecordsMetadataByIdOp<string, NamedResourceLocator>(
                 tagsToMatch: tags,
                 orderRecordsBy: OrderRecordsBy.InternalRecordIdDescending);
 
@@ -2418,7 +2564,7 @@ namespace Naos.Database.Domain.Test.MemoryStream
         }
 
         [Fact]
-        public static void GetLatestRecordsMetadata_TId_TObject___Should_not_return_metadata_for_deprecated_ids___When_DeprecatedIdTypes_specified()
+        public static void GetLatestRecordsMetadataById_TId_TObject___Should_not_return_metadata_for_deprecated_ids___When_DeprecatedIdTypes_specified()
         {
             // Arrange
             var stream = BuildCreatedStream();
@@ -2440,7 +2586,7 @@ namespace Naos.Database.Domain.Test.MemoryStream
                 GetMetadata(stream, id3, 6),
             };
 
-            var operation = new GetLatestRecordsMetadataOp<string, NamedResourceLocator>(
+            var operation = new GetLatestRecordsMetadataByIdOp<string, NamedResourceLocator>(
                 deprecatedIdTypes: new[] { typeof(IdDeprecatedEvent<NamedResourceLocator>).ToRepresentation() });
 
             // Act
@@ -2451,7 +2597,7 @@ namespace Naos.Database.Domain.Test.MemoryStream
         }
 
         [Fact]
-        public static void GetLatestRecordsMetadata_TId_TObject___Should_return_metadata_of_latest_records_that_survive_filtering___When_tags_and_DeprecatedIdTypes_specified()
+        public static void GetLatestRecordsMetadataById_TId_TObject___Should_return_metadata_of_latest_records_that_survive_filtering___When_tags_and_DeprecatedIdTypes_specified()
         {
             // Arrange
             var stream = BuildCreatedStream();
@@ -2479,7 +2625,7 @@ namespace Naos.Database.Domain.Test.MemoryStream
                 GetMetadata(stream, id3, 3),
             };
 
-            var operation = new GetLatestRecordsMetadataOp<string, NamedResourceLocator>(
+            var operation = new GetLatestRecordsMetadataByIdOp<string, NamedResourceLocator>(
                 tagsToMatch: tags,
                 deprecatedIdTypes: new[] { typeof(IdDeprecatedEvent<NamedResourceLocator>).ToRepresentation() });
 
@@ -2491,7 +2637,7 @@ namespace Naos.Database.Domain.Test.MemoryStream
         }
 
         [Fact]
-        public static void GetLatestRecordsMetadata_TId_TObject___Should_return_metadata_in_descending_order___When_OrderRecordsBy_is_InternalRecordIdDescending()
+        public static void GetLatestRecordsMetadataById_TId_TObject___Should_return_metadata_in_descending_order___When_OrderRecordsBy_is_InternalRecordIdDescending()
         {
             // Arrange
             var stream = BuildCreatedStream();
@@ -2512,7 +2658,7 @@ namespace Naos.Database.Domain.Test.MemoryStream
                 GetMetadata(stream, id2, 2),
             };
 
-            var operation = new GetLatestRecordsMetadataOp<string, NamedResourceLocator>(orderRecordsBy: OrderRecordsBy.InternalRecordIdDescending);
+            var operation = new GetLatestRecordsMetadataByIdOp<string, NamedResourceLocator>(orderRecordsBy: OrderRecordsBy.InternalRecordIdDescending);
 
             // Act
             var actual = stream.GetStreamReadingWithIdProtocols<string, NamedResourceLocator>().Execute(operation);
@@ -2522,7 +2668,7 @@ namespace Naos.Database.Domain.Test.MemoryStream
         }
 
         [Fact]
-        public static void GetLatestRecordsMetadata_TId_TObject___Should_return_empty_collection___When_no_records_of_type_TObject_found_and_RecordNotFoundStrategy_is_ReturnDefault()
+        public static void GetLatestRecordsMetadataById_TId_TObject___Should_return_empty_collection___When_no_records_of_type_TObject_found_and_RecordNotFoundStrategy_is_ReturnDefault()
         {
             // Arrange
             var stream = BuildCreatedStream();
@@ -2530,7 +2676,7 @@ namespace Naos.Database.Domain.Test.MemoryStream
             stream.PutWithId("id-1", A.Dummy<NamedResourceLocator>());
 
             // ReSharper disable once RedundantArgumentDefaultValue - specifically testing this value
-            var operation = new GetLatestRecordsMetadataOp<string, MyObject>(recordNotFoundStrategy: RecordNotFoundStrategy.ReturnDefault);
+            var operation = new GetLatestRecordsMetadataByIdOp<string, MyObject>(recordNotFoundStrategy: RecordNotFoundStrategy.ReturnDefault);
 
             // Act
             var actual = stream.GetStreamReadingWithIdProtocols<string, MyObject>().Execute(operation);
@@ -2540,14 +2686,14 @@ namespace Naos.Database.Domain.Test.MemoryStream
         }
 
         [Fact]
-        public static void GetLatestRecordsMetadata_TId_TObject___Should_throw_InvalidOperationException___When_no_records_of_type_TObject_found_and_RecordNotFoundStrategy_is_Throw()
+        public static void GetLatestRecordsMetadataById_TId_TObject___Should_throw_InvalidOperationException___When_no_records_of_type_TObject_found_and_RecordNotFoundStrategy_is_Throw()
         {
             // Arrange
             var stream = BuildCreatedStream();
 
             stream.PutWithId("id-1", A.Dummy<NamedResourceLocator>());
 
-            var operation = new GetLatestRecordsMetadataOp<string, MyObject>(recordNotFoundStrategy: RecordNotFoundStrategy.Throw);
+            var operation = new GetLatestRecordsMetadataByIdOp<string, MyObject>(recordNotFoundStrategy: RecordNotFoundStrategy.Throw);
 
             // Act
             var actual = Record.Exception(() => stream.GetStreamReadingWithIdProtocols<string, MyObject>().Execute(operation));

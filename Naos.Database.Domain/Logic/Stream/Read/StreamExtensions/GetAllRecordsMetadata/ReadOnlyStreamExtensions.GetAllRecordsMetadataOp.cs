@@ -15,7 +15,7 @@ namespace Naos.Database.Domain
     public static partial class ReadOnlyStreamExtensions
     {
         /// <summary>
-        /// Gets all record metadata with provided identifier.
+        /// Gets all record metadata.
         /// </summary>
         /// <param name="stream">The stream.</param>
         /// <param name="identifierType">OPTIONAL type of the identifier to filter on.  DEFAULT is no filter.</param>
@@ -47,7 +47,7 @@ namespace Naos.Database.Domain
         }
 
         /// <summary>
-        /// Gets all record metadata with provided identifier.
+        /// Gets all record metadata.
         /// </summary>
         /// <param name="stream">The stream.</param>
         /// <param name="identifierType">OPTIONAL type of the identifier to filter on.  DEFAULT is no filter.</param>
@@ -79,7 +79,7 @@ namespace Naos.Database.Domain
         }
 
         /// <summary>
-        /// Gets all record metadata with provided identifier.
+        /// Gets all record metadata.
         /// </summary>
         /// <param name="protocol">The protocol.</param>
         /// <param name="identifierType">OPTIONAL type of the identifier to filter on.  DEFAULT is no filter.</param>
@@ -110,7 +110,7 @@ namespace Naos.Database.Domain
         }
 
         /// <summary>
-        /// Gets all record metadata with provided identifier.
+        /// Gets all record metadata.
         /// </summary>
         /// <param name="protocol">The protocol.</param>
         /// <param name="identifierType">OPTIONAL type of the identifier to filter on.  DEFAULT is no filter.</param>
@@ -141,7 +141,7 @@ namespace Naos.Database.Domain
         }
 
         /// <summary>
-        /// Gets all record metadata with provided identifier.
+        /// Gets all record metadata.
         /// </summary>
         /// <param name="protocol">The protocol.</param>
         /// <param name="identifierType">OPTIONAL type of the identifier to filter on.  DEFAULT is no filter.</param>
@@ -172,7 +172,7 @@ namespace Naos.Database.Domain
         }
 
         /// <summary>
-        /// Gets all record metadata with provided identifier.
+        /// Gets all record metadata.
         /// </summary>
         /// <param name="protocol">The protocol.</param>
         /// <param name="identifierType">OPTIONAL type of the identifier to filter on.  DEFAULT is no filter.</param>
@@ -203,7 +203,7 @@ namespace Naos.Database.Domain
         }
 
         /// <summary>
-        /// Gets all record metadata with provided identifier.
+        /// Gets all record metadata.
         /// </summary>
         /// <param name="protocol">The protocol.</param>
         /// <param name="identifierType">OPTIONAL type of the identifier to filter on.  DEFAULT is no filter.</param>
@@ -234,7 +234,7 @@ namespace Naos.Database.Domain
         }
 
         /// <summary>
-        /// Gets all record metadata with provided identifier.
+        /// Gets all record metadata.
         /// </summary>
         /// <param name="protocol">The protocol.</param>
         /// <param name="identifierType">OPTIONAL type of the identifier to filter on.  DEFAULT is no filter.</param>

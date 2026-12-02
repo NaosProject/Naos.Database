@@ -2626,7 +2626,7 @@ namespace Naos.Database.Domain.Test.MemoryStream
         }
 
         [Fact]
-        public static void PutWithId_TId_TObject___Should_round_trip_object___When_id_is_null()
+        public static void PutWithId_TId_TObject___Should_roundtrip_object___When_id_is_null()
         {
             // Arrange
             var stream = BuildCreatedStream();
@@ -2647,7 +2647,7 @@ namespace Naos.Database.Domain.Test.MemoryStream
         }
 
         [Fact]
-        public static void PutWithId_TId_TObject___Should_round_trip_null_object___When_object_is_null_and_TypeSelectionStrategy_is_UseDeclaredType()
+        public static void PutWithId_TId_TObject___Should_roundtrip_null_object___When_object_is_null_and_TypeSelectionStrategy_is_UseDeclaredType()
         {
             // Arrange
             var stream = BuildCreatedStream();

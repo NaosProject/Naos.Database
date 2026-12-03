@@ -192,7 +192,12 @@ namespace Naos.Database.Domain
                     id = Interlocked.Increment(ref this.uniqueLongForInMemoryRecords);
                 }
 
-                var itemToAdd = new StreamRecord(id, operation.Metadata, operation.Payload);
+                // Tags are a set; store each distinct tag once, matching the SQL stream.
+                var metadata = operation.Metadata.Tags == null
+                    ? operation.Metadata
+                    : operation.Metadata.DeepCloneWithTags(operation.Metadata.Tags.Distinct().ToList());
+
+                var itemToAdd = new StreamRecord(id, metadata, operation.Payload);
 
                 recordPartition.Add(itemToAdd);
 

@@ -258,7 +258,7 @@ namespace Naos.Database.Domain
                             ? (operation.Tags ?? new List<NamedValue<string>>())
                                 .Union(recordToHandle.Metadata.Tags ?? new List<NamedValue<string>>())
                                 .ToList()
-                            : operation.Tags;
+                            : operation.Tags?.Distinct().ToList();
 
                         var runningTimestamp = DateTime.UtcNow;
 
@@ -340,7 +340,7 @@ namespace Naos.Database.Domain
                     ? (operation.Tags ?? new List<NamedValue<string>>())
                         .Union(record.Metadata.Tags ?? new List<NamedValue<string>>())
                         .ToList()
-                    : operation.Tags;
+                    : operation.Tags?.Distinct().ToList();
 
                 var metadata = new StreamRecordHandlingEntry(
                     entryId,
@@ -391,7 +391,7 @@ namespace Naos.Database.Domain
                     Concerns.GlobalBlockingRecordId,
                     concern,
                     operation.NewStatus,
-                    operation.Tags,
+                    operation.Tags?.Distinct().ToList(),
                     operation.Details,
                     utcNow);
 

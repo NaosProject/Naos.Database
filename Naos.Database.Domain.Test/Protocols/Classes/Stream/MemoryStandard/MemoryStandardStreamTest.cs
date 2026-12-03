@@ -214,6 +214,102 @@ namespace Naos.Database.Domain.Test.MemoryStream
         }
 
         [Fact]
+        public static void StandardGetInternalRecordIds___Should_return_ids_of_records_matching_tags_according_to_TagMatchStrategy___When_RecordFilter_specifies_only_Tags()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var tagA = new NamedValue<string>("tag-a", "value-a");
+            var tagB = new NamedValue<string>("tag-b", "value-b");
+            var tagC = new NamedValue<string>("tag-c", "value-c");
+
+            stream.PutWithId("id-1", A.Dummy<NamedResourceLocator>(), tags: new[] { tagA });
+            stream.PutWithId("id-2", A.Dummy<NamedResourceLocator>(), tags: new[] { tagA, tagB });
+            stream.PutWithId("id-3", A.Dummy<NamedResourceLocator>(), tags: new[] { tagA, tagB, tagC });
+            stream.PutWithId("id-4", A.Dummy<NamedResourceLocator>(), tags: new[] { tagC });
+            stream.PutWithId("id-5", A.Dummy<NamedResourceLocator>());
+
+            var tagsToMatch = new[] { tagA, tagB };
+
+            // Tags are the only filter, so no other filter narrows the records before the tags are matched.
+            IReadOnlyCollection<long> GetActual(TagMatchStrategy tagMatchStrategy) => stream.Execute(
+                new StandardGetInternalRecordIdsOp(
+                    new RecordFilter(tags: tagsToMatch, tagMatchStrategy: tagMatchStrategy)));
+
+            // Act
+            var actualAny = GetActual(TagMatchStrategy.RecordContainsAnyQueryTag);
+            var actualAll = GetActual(TagMatchStrategy.RecordContainsAllQueryTags);
+            var actualAllAndNoneOther = GetActual(TagMatchStrategy.RecordContainsAllQueryTagsAndNoneOther);
+
+            // Assert
+            actualAny.AsTest().Must().BeUnorderedEqualTo(new long[] { 1, 2, 3 });
+            actualAll.AsTest().Must().BeUnorderedEqualTo(new long[] { 2, 3 });
+            actualAllAndNoneOther.AsTest().Must().BeUnorderedEqualTo(new long[] { 2 });
+        }
+
+        [Fact]
+        public static void StandardGetInternalRecordIds___Should_return_ids_of_records_matching_tags_according_to_TagMatchStrategy___When_records_have_duplicate_tags()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var tagA = new NamedValue<string>("tag-a", "value-a");
+            var tagB = new NamedValue<string>("tag-b", "value-b");
+
+            // Tags are stored once per distinct tag, so each record matches as if its duplicates were not there.
+            stream.PutWithId("id-1", A.Dummy<NamedResourceLocator>(), tags: new[] { tagA, tagB });
+            stream.PutWithId("id-2", A.Dummy<NamedResourceLocator>(), tags: new[] { tagA, tagA });
+            stream.PutWithId("id-3", A.Dummy<NamedResourceLocator>(), tags: new[] { tagA, tagA, tagB });
+            stream.PutWithId("id-4", A.Dummy<NamedResourceLocator>(), tags: new[] { tagB });
+
+            IReadOnlyCollection<long> GetActual(IReadOnlyCollection<NamedValue<string>> tagsToMatch, TagMatchStrategy tagMatchStrategy) => stream.Execute(
+                new StandardGetInternalRecordIdsOp(
+                    new RecordFilter(tags: tagsToMatch, tagMatchStrategy: tagMatchStrategy)));
+
+            // Act
+            var actualAnyOfA = GetActual(new[] { tagA }, TagMatchStrategy.RecordContainsAnyQueryTag);
+            var actualAllOfA = GetActual(new[] { tagA }, TagMatchStrategy.RecordContainsAllQueryTags);
+            var actualAllOfAAndNoneOther = GetActual(new[] { tagA }, TagMatchStrategy.RecordContainsAllQueryTagsAndNoneOther);
+            var actualAnyOfAB = GetActual(new[] { tagA, tagB }, TagMatchStrategy.RecordContainsAnyQueryTag);
+            var actualAllOfAB = GetActual(new[] { tagA, tagB }, TagMatchStrategy.RecordContainsAllQueryTags);
+            var actualAllOfABAndNoneOther = GetActual(new[] { tagA, tagB }, TagMatchStrategy.RecordContainsAllQueryTagsAndNoneOther);
+
+            // Assert
+            actualAnyOfA.AsTest().Must().BeUnorderedEqualTo(new long[] { 1, 2, 3 });
+            actualAllOfA.AsTest().Must().BeUnorderedEqualTo(new long[] { 1, 2, 3 });
+            actualAllOfAAndNoneOther.AsTest().Must().BeUnorderedEqualTo(new long[] { 2 });
+            actualAnyOfAB.AsTest().Must().BeUnorderedEqualTo(new long[] { 1, 2, 3, 4 });
+            actualAllOfAB.AsTest().Must().BeUnorderedEqualTo(new long[] { 1, 3 });
+            actualAllOfABAndNoneOther.AsTest().Must().BeUnorderedEqualTo(new long[] { 1, 3 });
+        }
+
+        [Fact]
+        public static void StandardGetInternalRecordIds___Should_treat_duplicate_query_tags_as_one_tag___When_RecordFilter_Tags_contain_duplicates()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var tagA = new NamedValue<string>("tag-a", "value-a");
+            var tagB = new NamedValue<string>("tag-b", "value-b");
+
+            stream.PutWithId("id-1", A.Dummy<NamedResourceLocator>(), tags: new[] { tagA });
+
+            IReadOnlyCollection<long> GetActual(IReadOnlyCollection<NamedValue<string>> tagsToMatch) => stream.Execute(
+                new StandardGetInternalRecordIdsOp(
+                    new RecordFilter(tags: tagsToMatch, tagMatchStrategy: TagMatchStrategy.RecordContainsAllQueryTagsAndNoneOther)));
+
+            // Act
+            var actualExistingTag = GetActual(new[] { tagA, tagA });
+
+            // tagB has never been put, so this also covers looking up a duplicated tag that does not exist yet.
+            var actualNewTag = GetActual(new[] { tagB, tagB });
+
+            // Assert
+            actualExistingTag.AsTest().Must().BeUnorderedEqualTo(new long[] { 1 });
+            actualNewTag.AsTest().Must().BeEmptyEnumerable();
+        }
+
+        [Fact]
         public static void StandardGetDistinctStringSerializedIds___Should_not_return_id_of_DeprecatedIdTypes___When_record_filter_specifies_DeprecatedIdsTypes()
         {
             // Arrange
@@ -317,6 +413,53 @@ namespace Naos.Database.Domain.Test.MemoryStream
 
             // Assert
             actual.AsTest().Must().BeUnorderedEqualTo(expected);
+        }
+
+        [Fact]
+        public static void StandardGetDistinctStringSerializedIds___Should_return_latest_ids_that_survive_filtering_according_to_TagMatchStrategy___When_RecordsToFilterSelectionStrategy_LatestById_used_with_tag_based_RecordFilter()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var tagA = new NamedValue<string>("tag-a", "value-a");
+            var tagB = new NamedValue<string>("tag-b", "value-b");
+            var tagC = new NamedValue<string>("tag-c", "value-c");
+
+            // id-1: an older record matches every strategy, but the latest record has none of the query tags.
+            stream.PutWithId("id-1", A.Dummy<NamedResourceLocator>(), tags: new[] { tagA, tagB });
+            stream.PutWithId("id-1", A.Dummy<NamedResourceLocator>(), tags: new[] { tagC });
+
+            // id-2: the latest record has some of the query tags.
+            stream.PutWithId("id-2", A.Dummy<NamedResourceLocator>(), tags: new[] { tagC });
+            stream.PutWithId("id-2", A.Dummy<NamedResourceLocator>(), tags: new[] { tagA });
+
+            // id-3: the only record has exactly the query tags.
+            stream.PutWithId("id-3", A.Dummy<NamedResourceLocator>(), tags: new[] { tagA, tagB });
+
+            // id-4: the latest record has the query tags and another tag.
+            stream.PutWithId("id-4", A.Dummy<NamedResourceLocator>(), tags: new[] { tagA });
+            stream.PutWithId("id-4", A.Dummy<NamedResourceLocator>(), tags: new[] { tagA, tagB, tagC });
+
+            var tagsToMatch = new[] { tagA, tagB };
+
+            IReadOnlyCollection<StringSerializedIdentifier> GetActual(TagMatchStrategy tagMatchStrategy) => stream.Execute(
+                new StandardGetDistinctStringSerializedIdsOp(
+                    new RecordFilter(tags: tagsToMatch, tagMatchStrategy: tagMatchStrategy),
+                    new RecordsToFilterCriteria(RecordsToFilterSelectionStrategy.LatestById)));
+
+            IReadOnlyCollection<StringSerializedIdentifier> ToIdentifiers(params string[] ids) => ids
+                .Select(_ => new StringSerializedIdentifier(_, typeof(string).ToRepresentation()))
+                .ToList();
+
+            // Act
+            var actualAny = GetActual(TagMatchStrategy.RecordContainsAnyQueryTag);
+            var actualAll = GetActual(TagMatchStrategy.RecordContainsAllQueryTags);
+            var actualAllAndNoneOther = GetActual(TagMatchStrategy.RecordContainsAllQueryTagsAndNoneOther);
+
+            // Assert
+            actualAny.AsTest().Must().BeUnorderedEqualTo(ToIdentifiers("id-2", "id-3", "id-4"));
+            actualAll.AsTest().Must().BeUnorderedEqualTo(ToIdentifiers("id-3", "id-4"));
+            actualAllAndNoneOther.AsTest().Must().BeUnorderedEqualTo(ToIdentifiers("id-3"));
         }
 
         [Fact]
@@ -698,6 +841,70 @@ namespace Naos.Database.Domain.Test.MemoryStream
         }
 
         [Fact]
+        public static void StandardTryHandleRecord___Should_tag_the_Running_handling_entry_with_each_distinct_tag_once___When_tags_contain_duplicates()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var concern = "test-concern";
+
+            // The handling tag has not been put before, so the duplicates are a new tag.
+            var handlingTag = new NamedValue<string>("handling-tag", "handling-value");
+
+            stream.PutWithId("id-1", A.Dummy<NamedResourceLocator>());
+
+            // Act
+            stream.Execute(new StandardTryHandleRecordOp(concern, new RecordFilter(), tags: new[] { handlingTag, handlingTag }));
+
+            // Assert
+            var actual = stream.Execute(new StandardGetHandlingHistoryOp(1, concern)).Single(_ => _.Status == HandlingStatus.Running);
+            actual.Tags.ToList().AsTest().Must().BeUnorderedEqualTo(new[] { handlingTag });
+        }
+
+        [Fact]
+        public static void CompleteRunningHandleRecord___Should_tag_the_Completed_handling_entry_with_each_distinct_tag_once___When_tags_contain_duplicates()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var concern = "test-concern";
+
+            // The handling tag has not been put before, so the duplicates are a new tag.
+            var handlingTag = new NamedValue<string>("handling-tag", "handling-value");
+
+            stream.PutWithId("id-1", A.Dummy<NamedResourceLocator>());
+
+            var internalRecordId = TryHandle(stream, concern).RecordToHandle.InternalRecordId;
+
+            // Act
+            stream.GetStreamRecordHandlingProtocols().Execute(new CompleteRunningHandleRecordOp(internalRecordId, concern, tags: new[] { handlingTag, handlingTag }));
+
+            // Assert
+            var actual = stream.Execute(new StandardGetHandlingHistoryOp(internalRecordId, concern)).Single(_ => _.Status == HandlingStatus.Completed);
+            actual.Tags.ToList().AsTest().Must().BeUnorderedEqualTo(new[] { handlingTag });
+        }
+
+        [Fact]
+        public static void DisableHandlingForStream___Should_tag_the_DisabledForStream_handling_entry_with_each_distinct_tag_once___When_tags_contain_duplicates()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            // The handling tag has not been put before, so the duplicates are a new tag.
+            var handlingTag = new NamedValue<string>("handling-tag", "handling-value");
+
+            // Act
+            stream.GetStreamRecordHandlingProtocols().Execute(new DisableHandlingForStreamOp("disable", tags: new[] { handlingTag, handlingTag }));
+
+            // Assert
+            var actual = stream
+                .Execute(new StandardGetHandlingHistoryOp(Concerns.GlobalBlockingRecordId, Concerns.StreamHandlingDisabledConcern))
+                .Single(_ => _.Status == HandlingStatus.DisabledForStream);
+
+            actual.Tags.ToList().AsTest().Must().BeUnorderedEqualTo(new[] { handlingTag });
+        }
+
+        [Fact]
         public static void StandardTryHandleRecord___Should_not_tag_the_Running_handling_entry_with_the_RecordFilter_tags___When_tags_are_not_specified_and_InheritRecordTags_is_false()
         {
             // Arrange
@@ -714,6 +921,60 @@ namespace Naos.Database.Domain.Test.MemoryStream
             // Assert
             var actual = stream.Execute(new StandardGetHandlingHistoryOp(1, concern)).Single(_ => _.Status == HandlingStatus.Running);
             (actual.Tags ?? new NamedValue<string>[0]).AsTest().Must().BeEmptyEnumerable();
+        }
+
+        [Fact]
+        public static void StandardTryHandleRecord___Should_handle_only_records_matching_tags_according_to_TagMatchStrategy___When_RecordFilter_specifies_Tags()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var tagA = new NamedValue<string>("tag-a", "value-a");
+            var tagB = new NamedValue<string>("tag-b", "value-b");
+            var tagC = new NamedValue<string>("tag-c", "value-c");
+
+            stream.PutWithId("id-1", A.Dummy<NamedResourceLocator>(), tags: new[] { tagA });
+            stream.PutWithId("id-2", A.Dummy<NamedResourceLocator>(), tags: new[] { tagB });
+            stream.PutWithId("id-3", A.Dummy<NamedResourceLocator>(), tags: new[] { tagA, tagB });
+            stream.PutWithId("id-4", A.Dummy<NamedResourceLocator>(), tags: new[] { tagC });
+            stream.PutWithId("id-5", A.Dummy<NamedResourceLocator>());
+            stream.PutWithId("id-6", A.Dummy<NamedResourceLocator>(), tags: new[] { tagA, tagB, tagC });
+
+            var tagsToMatch = new[] { tagA, tagB };
+
+            // Each strategy uses its own concern so that handling under one strategy does not affect the others.
+            // The number of attempts is bounded so that a defect cannot loop forever.
+            IReadOnlyList<long> HandleAll(string concern, TagMatchStrategy tagMatchStrategy)
+            {
+                var result = new List<long>();
+
+                for (var attempt = 0; attempt < 10; attempt++)
+                {
+                    var tryHandleResult = stream.Execute(
+                        new StandardTryHandleRecordOp(
+                            concern,
+                            new RecordFilter(tags: tagsToMatch, tagMatchStrategy: tagMatchStrategy)));
+
+                    if (tryHandleResult.RecordToHandle == null)
+                    {
+                        break;
+                    }
+
+                    result.Add(tryHandleResult.RecordToHandle.InternalRecordId);
+                }
+
+                return result;
+            }
+
+            // Act
+            var actualAny = HandleAll("concern-any", TagMatchStrategy.RecordContainsAnyQueryTag);
+            var actualAll = HandleAll("concern-all", TagMatchStrategy.RecordContainsAllQueryTags);
+            var actualAllAndNoneOther = HandleAll("concern-all-and-none-other", TagMatchStrategy.RecordContainsAllQueryTagsAndNoneOther);
+
+            // Assert
+            actualAny.AsTest().Must().BeEqualTo((IReadOnlyList<long>)new long[] { 1, 2, 3, 6 });
+            actualAll.AsTest().Must().BeEqualTo((IReadOnlyList<long>)new long[] { 3, 6 });
+            actualAllAndNoneOther.AsTest().Must().BeEqualTo((IReadOnlyList<long>)new long[] { 3 });
         }
 
         [Fact]
@@ -792,6 +1053,46 @@ namespace Naos.Database.Domain.Test.MemoryStream
             // The Completed entry is not tagged, but the record still has an earlier handling entry with the tags.
             actualAfterCompleted.Keys.ToList().AsTest().Must().BeUnorderedEqualTo(new[] { 1L });
             actualAfterCompleted[1].AsTest().Must().BeEqualTo(HandlingStatus.Completed);
+        }
+
+        [Fact]
+        public static void StandardGetHandlingStatus___Should_return_statuses_of_only_records_matching_tags_according_to_TagMatchStrategy___When_RecordFilter_specifies_Tags()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var concern = "test-concern";
+
+            var tagA = new NamedValue<string>("tag-a", "value-a");
+            var tagB = new NamedValue<string>("tag-b", "value-b");
+            var tagC = new NamedValue<string>("tag-c", "value-c");
+
+            stream.PutWithId("id-1", A.Dummy<NamedResourceLocator>(), tags: new[] { tagA });
+            stream.PutWithId("id-2", A.Dummy<NamedResourceLocator>(), tags: new[] { tagB });
+            stream.PutWithId("id-3", A.Dummy<NamedResourceLocator>(), tags: new[] { tagA, tagB });
+            stream.PutWithId("id-4", A.Dummy<NamedResourceLocator>(), tags: new[] { tagC });
+            stream.PutWithId("id-5", A.Dummy<NamedResourceLocator>());
+            stream.PutWithId("id-6", A.Dummy<NamedResourceLocator>(), tags: new[] { tagA, tagB, tagC });
+
+            var tagsToMatch = new[] { tagA, tagB };
+
+            IReadOnlyCollection<long> GetActual(TagMatchStrategy tagMatchStrategy) => stream.Execute(
+                    new StandardGetHandlingStatusOp(
+                        concern,
+                        new RecordFilter(tags: tagsToMatch, tagMatchStrategy: tagMatchStrategy),
+                        new HandlingFilter()))
+                .Keys
+                .ToList();
+
+            // Act
+            var actualAny = GetActual(TagMatchStrategy.RecordContainsAnyQueryTag);
+            var actualAll = GetActual(TagMatchStrategy.RecordContainsAllQueryTags);
+            var actualAllAndNoneOther = GetActual(TagMatchStrategy.RecordContainsAllQueryTagsAndNoneOther);
+
+            // Assert
+            actualAny.AsTest().Must().BeUnorderedEqualTo(new long[] { 1, 2, 3, 6 });
+            actualAll.AsTest().Must().BeUnorderedEqualTo(new long[] { 3, 6 });
+            actualAllAndNoneOther.AsTest().Must().BeUnorderedEqualTo(new long[] { 3 });
         }
 
         [Fact]
@@ -2769,6 +3070,30 @@ namespace Naos.Database.Domain.Test.MemoryStream
             // Assert
             var actual = stream.GetLatestRecordById("id-1");
             actual.Metadata.Tags.AsTest().Must().BeNull();
+        }
+
+        [Fact]
+        public static void PutWithId_TId_TObject___Should_put_record_with_each_distinct_tag_once___When_tags_contain_duplicates()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            // None of the tags have been put before, so the duplicates are new tags.
+            // Tags with the same name but different values are different tags, and a tag's value can be null.
+            var tagA = new NamedValue<string>("tag-a", "value-a");
+            var tagAWithOtherValue = new NamedValue<string>("tag-a", "other-value-a");
+            var tagB = new NamedValue<string>("tag-b", "value-b");
+            var tagWithNullValue = new NamedValue<string>("tag-null", null);
+
+            // Act
+            stream.PutWithId(
+                "id-1",
+                A.Dummy<NamedResourceLocator>(),
+                tags: new[] { tagA, tagA, tagAWithOtherValue, tagB, tagWithNullValue, tagA, tagWithNullValue });
+
+            // Assert
+            var actual = stream.GetLatestRecordById("id-1");
+            actual.Metadata.Tags.AsTest().Must().BeUnorderedEqualTo(new[] { tagA, tagAWithOtherValue, tagB, tagWithNullValue });
         }
 
         [Fact]

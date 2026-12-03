@@ -1056,6 +1056,132 @@ namespace Naos.Database.Domain.Test.MemoryStream
         }
 
         [Fact]
+        public static void StandardGetHandlingStatus___Should_return_statuses_of_only_those_records_having_a_handling_entry_whose_tags_match_according_to_TagMatchStrategy___When_HandlingFilter_specifies_tags()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var concern = "test-concern";
+
+            var tagA = new NamedValue<string>("tag-a", "value-a");
+            var tagB = new NamedValue<string>("tag-b", "value-b");
+            var tagC = new NamedValue<string>("tag-c", "value-c");
+
+            for (var idx = 1; idx <= 8; idx++)
+            {
+                stream.PutWithId("id-" + idx, A.Dummy<NamedResourceLocator>());
+            }
+
+            void HandleWithTags(long internalRecordId, params NamedValue<string>[] tags) => stream.Execute(
+                new StandardTryHandleRecordOp(concern, new RecordFilter(internalRecordIds: new[] { internalRecordId }), tags: tags));
+
+            HandleWithTags(1, tagA);
+            HandleWithTags(2, tagB);
+            HandleWithTags(3, tagA, tagB);
+            HandleWithTags(4, tagC);
+
+            // Record 5 is never handled.
+            HandleWithTags(6, tagA, tagB, tagC);
+
+            // Record 7 has both query tags, but on different handling entries.
+            HandleWithTags(7, tagA);
+            stream.GetStreamRecordHandlingProtocols().Execute(new CompleteRunningHandleRecordOp(7, concern, tags: new[] { tagB }));
+
+            // Record 8 has a handling entry with exactly the query tags and another handling entry with a different tag.
+            HandleWithTags(8, tagA, tagB);
+            stream.GetStreamRecordHandlingProtocols().Execute(new CompleteRunningHandleRecordOp(8, concern, tags: new[] { tagC }));
+
+            var handlingTagsToMatch = new[] { tagA, tagB };
+
+            IReadOnlyCollection<long> GetActual(RecordFilter recordFilter, TagMatchStrategy tagMatchStrategy) => stream.Execute(
+                    new StandardGetHandlingStatusOp(
+                        concern,
+                        recordFilter,
+                        new HandlingFilter(tags: handlingTagsToMatch, tagMatchStrategy: tagMatchStrategy)))
+                .Keys
+                .ToList();
+
+            // With no record filter, the handling tags are the only filter.
+            var noRecordFilter = new RecordFilter();
+
+            // With a record filter, the handling tags narrow the records that the record filter selected.
+            var someRecordsFilter = new RecordFilter(internalRecordIds: new long[] { 2, 3, 7 });
+
+            // Act
+            var actualAny = GetActual(noRecordFilter, TagMatchStrategy.RecordContainsAnyQueryTag);
+            var actualAll = GetActual(noRecordFilter, TagMatchStrategy.RecordContainsAllQueryTags);
+            var actualAllAndNoneOther = GetActual(noRecordFilter, TagMatchStrategy.RecordContainsAllQueryTagsAndNoneOther);
+
+            var actualAnyOfSomeRecords = GetActual(someRecordsFilter, TagMatchStrategy.RecordContainsAnyQueryTag);
+            var actualAllOfSomeRecords = GetActual(someRecordsFilter, TagMatchStrategy.RecordContainsAllQueryTags);
+            var actualAllAndNoneOtherOfSomeRecords = GetActual(someRecordsFilter, TagMatchStrategy.RecordContainsAllQueryTagsAndNoneOther);
+
+            // Assert
+            actualAny.AsTest().Must().BeUnorderedEqualTo(new long[] { 1, 2, 3, 6, 7, 8 });
+            actualAll.AsTest().Must().BeUnorderedEqualTo(new long[] { 3, 6, 8 });
+            actualAllAndNoneOther.AsTest().Must().BeUnorderedEqualTo(new long[] { 3, 8 });
+
+            actualAnyOfSomeRecords.AsTest().Must().BeUnorderedEqualTo(new long[] { 2, 3, 7 });
+            actualAllOfSomeRecords.AsTest().Must().BeUnorderedEqualTo(new long[] { 3 });
+            actualAllAndNoneOtherOfSomeRecords.AsTest().Must().BeUnorderedEqualTo(new long[] { 3 });
+        }
+
+        [Fact]
+        public static void StandardGetHandlingStatus___Should_apply_RecordFilter_TagMatchStrategy_to_record_tags_and_HandlingFilter_TagMatchStrategy_to_handling_tags___When_both_specify_tags()
+        {
+            // Arrange
+            var stream = BuildCreatedStream();
+
+            var concern = "test-concern";
+
+            var recordTagX = new NamedValue<string>("record-tag-x", "value-x");
+            var recordTagY = new NamedValue<string>("record-tag-y", "value-y");
+            var recordTagZ = new NamedValue<string>("record-tag-z", "value-z");
+
+            var handlingTagA = new NamedValue<string>("handling-tag-a", "value-a");
+            var handlingTagB = new NamedValue<string>("handling-tag-b", "value-b");
+            var handlingTagC = new NamedValue<string>("handling-tag-c", "value-c");
+
+            void PutAndHandle(long internalRecordId, NamedValue<string>[] recordTags, NamedValue<string>[] handlingTags)
+            {
+                stream.PutWithId("id-" + internalRecordId, A.Dummy<NamedResourceLocator>(), tags: recordTags);
+
+                stream.Execute(
+                    new StandardTryHandleRecordOp(concern, new RecordFilter(internalRecordIds: new[] { internalRecordId }), tags: handlingTags));
+            }
+
+            PutAndHandle(1, new[] { recordTagX }, new[] { handlingTagA, handlingTagB });
+            PutAndHandle(2, new[] { recordTagY }, new[] { handlingTagA, handlingTagB });
+            PutAndHandle(3, new[] { recordTagX, recordTagY }, new[] { handlingTagA, handlingTagB, handlingTagC });
+            PutAndHandle(4, new[] { recordTagZ }, new[] { handlingTagA, handlingTagB });
+            PutAndHandle(5, new[] { recordTagX }, new[] { handlingTagA });
+
+            var recordTagsToMatch = new[] { recordTagX, recordTagY };
+            var handlingTagsToMatch = new[] { handlingTagA, handlingTagB };
+
+            // The two strategies differ in each call so that applying either strategy to the other's tags gives a different result.
+            IReadOnlyCollection<long> GetActual(TagMatchStrategy recordTagMatchStrategy, TagMatchStrategy handlingTagMatchStrategy) => stream.Execute(
+                    new StandardGetHandlingStatusOp(
+                        concern,
+                        new RecordFilter(tags: recordTagsToMatch, tagMatchStrategy: recordTagMatchStrategy),
+                        new HandlingFilter(tags: handlingTagsToMatch, tagMatchStrategy: handlingTagMatchStrategy)))
+                .Keys
+                .ToList();
+
+            // Act
+            var actualRecordAnyHandlingAllAndNoneOther = GetActual(TagMatchStrategy.RecordContainsAnyQueryTag, TagMatchStrategy.RecordContainsAllQueryTagsAndNoneOther);
+            var actualRecordAllAndNoneOtherHandlingAny = GetActual(TagMatchStrategy.RecordContainsAllQueryTagsAndNoneOther, TagMatchStrategy.RecordContainsAnyQueryTag);
+
+            // Assert
+
+            // Record tags (any of X, Y): 1, 2, 3, 5.  Handling tags (exactly A, B): 1, 2, 4.
+            actualRecordAnyHandlingAllAndNoneOther.AsTest().Must().BeUnorderedEqualTo(new long[] { 1, 2 });
+
+            // Record tags (exactly X, Y): 3.  Handling tags (any of A, B): 1, 2, 3, 4, 5.
+            actualRecordAllAndNoneOtherHandlingAny.AsTest().Must().BeUnorderedEqualTo(new long[] { 3 });
+        }
+
+        [Fact]
         public static void StandardGetHandlingStatus___Should_return_statuses_of_only_records_matching_tags_according_to_TagMatchStrategy___When_RecordFilter_specifies_Tags()
         {
             // Arrange

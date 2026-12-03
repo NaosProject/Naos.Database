@@ -19,6 +19,7 @@ namespace Naos.Database.Domain.Test.MemoryStream
     using OBeautifulCode.Representation.System;
     using OBeautifulCode.Serialization;
     using OBeautifulCode.Serialization.Json;
+    using OBeautifulCode.String.Recipes;
     using OBeautifulCode.Type;
     using Xunit;
 
@@ -1069,7 +1070,7 @@ namespace Naos.Database.Domain.Test.MemoryStream
 
             for (var idx = 1; idx <= 8; idx++)
             {
-                stream.PutWithId("id-" + idx, A.Dummy<NamedResourceLocator>());
+                stream.PutWithId("id-" + idx.ToStringInvariantPreferred(), A.Dummy<NamedResourceLocator>());
             }
 
             void HandleWithTags(long internalRecordId, params NamedValue<string>[] tags) => stream.Execute(
